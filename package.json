@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "step3:preview": "node scripts/step3-swap.ts"
+    "step3:preview": "node scripts/step3-swap.ts",
+    "step5": "node --env-file-if-exists=.env scripts/step5-purchase.ts"
   },
   "dependencies": {
     "@bloxchain/contracts": "2.0.0",

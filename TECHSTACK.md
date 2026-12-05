@@ -14,7 +14,7 @@
 
 ## App
 - Step 5 uses plain TypeScript. The server calls the Fireworks chat completions API using `FIREWORKS_API_KEY` from its local environment. The model proposes a provider and explains its choice. TypeScript checks the invoice, payee, expiry, remaining budget and duplicate purchase before it can request settlement.
-- Proposed small model: Qwen3 4B Instruct 2507. Its catalog entry requires an on-demand deployment. Use the deployment identifier for inference. GPU uptime determines cost. [Fireworks model](https://fireworks.ai/models/fireworks/qwen3-4b-instruct-2507) · [Pricing](https://fireworks.ai/pricing)
+- Step 5 requests the Fireworks Nexus open-model route `auto` with high reasoning effort and a constrained JSON Schema. Record the serving model returned by the API with each proposal. The verified run used GLM-5.3 Flash (`glm-5p3-flash`). The project key's plan rejected a direct Kimi K3.1 Pro request. [Fireworks model catalog](https://fireworks.ai/models/fireworks/glm-5p3-flash) · [Structured responses](https://docs.fireworks.ai/structured-responses/structured-response-formatting)
 - Provider agent: small Express or Hono server returning quote and result.
 - UI: Vite + React, deployed to a free host (Vercel or Cloudflare Pages).
 - Test tokens: tiny mock ERC-20 for payments if no suitable Sepolia token exists.

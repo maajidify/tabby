@@ -59,3 +59,26 @@ At [block 12,278,647](https://sepolia.etherscan.io/block/12278647), the Account 
 | Clear router allowance | [Block 12,278,680](https://sepolia.etherscan.io/tx/0xf6da5b31c381d739115290ac2acc3f3a0ab6a9c25ba89a7a81a76d8cfd530acf) | 1,300,749 |
 
 All eight receipts succeeded and used 22,843,917 gas, costing 0.000046174503451936 Sepolia ETH in total. The swap transferred 0.000106990107316849 test WETH out of the Account and 5.01 test USDC into it. At block 12,278,680 the Account held 25 USDC and 0.000001069901073169 WETH, and its WETH allowance to SwapRouter02 was zero. The owner-authorized provider payment remains a separate Step 5 action. [Swap encoding](chain/uniswap.ts) · [Simulation and balance checks](scripts/step3-swap.ts)
+
+## Step 5 purchasing agent
+
+The owner supplies the task, provider identity, expected payee and job budget. The provider supplies a separate invoice. The [Fireworks proposal](agent/fireworks.ts) selects or declines the fixed captioning provider and gives one reason. The [TypeScript policy](agent/purchase.ts) checks the job, invoice, Sepolia chain, USDC, payee, expiry and integer amount, then reserves one purchase per job in SQLite. ENS discovery is Step 4.
+
+With Node 22.18+ and dependencies installed, save these inputs as `job.json` and `invoice.json` in your working directory. The owner's address serves as the demo payee. Set `expires` to a future Unix timestamp in seconds before the first run. Keep the original invoice when replaying a job.
+
+```json
+{"id":"caption-job-1","task":"Caption a 30-second product demo in English.","budget":"5000000","provider":{"id":"caption-demo","service":"English captions for short product videos.","payee":"0xcdb08382062ebae1678ac1a5962ee6386e9cd789"}}
+```
+
+```json
+{"id":"invoice-1","jobId":"caption-job-1","providerId":"caption-demo","chainId":11155111,"token":"0x1c7d4b196cb0c7b01d743fbc6116a902379c7238","payee":"0xcdb08382062ebae1678ac1a5962ee6386e9cd789","amount":"3000000","expires":0}
+```
+
+```sh
+npm run step5 -- --job job.json --invoice invoice.json
+node --test tests/step5.test.ts
+```
+
+Set `FIREWORKS_API_KEY` in the server's local `.env`. An accepted proposal returns `awaiting_owner` and the exact transfer terms. The live Fireworks run used GLM-5.3 Flash through Nexus `auto` and Fireworks reported $0.00004014 for that proposal. A separate 8 USDC invoice was refused against a 5 USDC budget.
+
+For settlement, the owner signs the matching Bloxchain meta-transaction with a deadline within the invoice validity period. The broadcaster signs the Sepolia transaction for `requestAndApproveExecution`. Pass its serialized hex in a local file using `--signed FILE` on the same command with `RPC_URL` configured. The [settlement client](chain/settle.ts) validates both authorizations, simulates the exact transfer, records its hash, and broadcasts the signed bytes. Use `--reconcile` to check a pending receipt after restarting, or supply the identical signed bytes again after a transmission failure. A paid job returns its saved receipt. The Step 5 demo verified proposal and refusal live, and verified receipt replay with a local fixture.
