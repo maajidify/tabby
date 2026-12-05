@@ -11,4 +11,4 @@ One buyer requests captions for one job. One named provider quotes 3 test USDC a
 | 5 | Apply the budget and settle once. | A 3 USDC quote passes, an 8 USDC quote is refused, and replaying a paid job returns the original receipt. Store amounts in token base units. |
 | 6 | Present the job, decision, transactions and captions. | A judge can run the purchase and distinguish an agent refusal from an onchain rejection. |
 
-Build step 5 before step 4 if needed. Keep one buyer, one provider and one settlement path for the demo. With fixed provider configuration, label discovery as fixed and omit the ENS prize entry. The Hedera verifier is a separate prototype.
+Build step 5 before step 4 if needed. Keep one buyer, one provider and one settlement path for the demo. With fixed provider configuration, label discovery as fixed and omit the ENS prize entry.

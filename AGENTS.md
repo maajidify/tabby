@@ -4,7 +4,7 @@ Tabby is an AI purchasing agent for Ethereum Sepolia. A user gives it a job and 
 
 ## Scope and source of truth
 
-- This is the target architecture. The Python server and `web/` currently implement a Hedera receipt prototype. Its recorded transaction and tests establish only that prototype’s behavior.
+- This is the target architecture. Phase 0 setup and read-only Sepolia checks are documented in IMPLEMENTATION.md.
 - Before coding, read `SPEC.md` for the current step, `BLOXCHAIN.md` for verified Account capabilities, and `ETHGLOBAL_RULES.md` for submission requirements. The event requirements are summarized in [ETHGLOBAL_RULES.md](ETHGLOBAL_RULES.md). Use [SPEC.md](SPEC.md) for acceptance criteria and [BLOXCHAIN.md](BLOXCHAIN.md) for the approval path to verify. Start the spec with one buyer, one provider, one invoice token, and one purchase.
 - Use Ethereum Sepolia (chain ID `11155111`) and test assets only. Check the connected chain before signing. Keep private keys, RPC credentials, and seed phrases out of source, browser bundles, logs, prompts, and commits. Ignore `.env`; put placeholder names in `.env.example`.
 
