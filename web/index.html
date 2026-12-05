@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabby · Payment verification</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><b class="mark" aria-hidden="true">Ⅲ</b> Tabby</div><span class="network">Hedera testnet</span></header>
+<main>
+<h1>Payment verification</h1>
+<p class="intro">Check a buyer’s HBAR transfer against the amount and recipient on an order.</p>
+<div class="desk">
+<section class="panel"><h2>Order details</h2>
+<form id="order">
+<div class="modes" role="group" aria-label="Data source"><button type="button" id="sample" aria-pressed="true">Recorded example</button><button type="button" id="live" aria-pressed="false">Live lookup</button></div>
+<label>Transaction ID<input name="transaction" required value="0.0.7399329-1796500168-971366185" readonly></label>
+<label>Expected recipient<input name="recipient" required value="0.0.10695600"></label>
+<label>Expected payment <span class="field"><input name="hbar" required value="0.1" inputmode="decimal"><b>HBAR</b></span></label>
+<button class="primary" id="submit">Verify payment <span>↗</span></button>
+</form>
+<form id="redeem" hidden><h3>Service payment</h3><p id="instructions"></p>
+<label>Service payment transaction ID<input name="payment" required></label><button class="primary">Redeem invoice</button></form>
+</section>
+<section class="receipt" aria-live="polite"><div class="receipt-head"><span>Tabby / receipt</span><span>ℏ</span></div>
+<h2 id="decision">Awaiting transfer</h2><p id="summary">Verify an order to generate its receipt.</p><div id="details"></div>
+</section></div>
+<footer><span>Tabby</span><span>Native HBAR · Testnet</span></footer>
+</main>
+<script src="app.js"></script>
+</body></html>
