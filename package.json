@@ -1,0 +1,13 @@
+{
+  "name": "tabby-sepolia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "step3:preview": "node scripts/step3-swap.ts"
+  },
+  "dependencies": {
+    "@bloxchain/contracts": "2.0.0",
+    "@bloxchain/sdk": "2.0.2",
+    "viem": "2.58.10"
+  }
+}

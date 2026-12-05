@@ -7,7 +7,7 @@
 - Provider agent: sells captioning, found by ENS name.
 
 ## Flow
-Owner job (max 5 USDC) -> Tabby resolves provider ENS -> quote -> budget check -> Uniswap exact-output swap -> payment via governed account -> provider returns result + receipt.
+Owner job (owner sets the payment budget) -> Tabby resolves provider ENS -> quote -> budget check -> Uniswap exact-output swap -> payment via governed account -> provider returns result + receipt.
 
 ## Two safety layers
 1. Agent layer: Tabby refuses any quote above the owner's budget (8 USDC vs 5 USDC).

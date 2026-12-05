@@ -13,7 +13,8 @@
 - ENS: Sepolia name with text records for endpoint and payment address, resolved at runtime with viem. Sepolia ENSv2 deployment is confirmed. Provider registration and live record resolution are pending.
 
 ## App
-- Agent logic: plain TypeScript functions, no heavy framework.
+- Step 5 uses plain TypeScript. The server calls the Fireworks chat completions API using `FIREWORKS_API_KEY` from its local environment. The model proposes a provider and explains its choice. TypeScript checks the invoice, payee, expiry, remaining budget and duplicate purchase before it can request settlement.
+- Proposed small model: Qwen3 4B Instruct 2507. Its catalog entry requires an on-demand deployment. Use the deployment identifier for inference. GPU uptime determines cost. [Fireworks model](https://fireworks.ai/models/fireworks/qwen3-4b-instruct-2507) · [Pricing](https://fireworks.ai/pricing)
 - Provider agent: small Express or Hono server returning quote and result.
 - UI: Vite + React, deployed to a free host (Vercel or Cloudflare Pages).
 - Test tokens: tiny mock ERC-20 for payments if no suitable Sepolia token exists.

@@ -1,6 +1,6 @@
 # Tabby
 
-Tabby is an ETHGlobal Agentic Markets project for Ethereum Sepolia. The planned demo gives a purchasing agent a budget of 5 test USDC to buy captions. ENS identifies the provider, Uniswap supplies the invoice-token shortfall, and a ParticleCS Bloxchain governed Account controls execution.
+Tabby is an ETHGlobal Agentic Markets project for Ethereum Sepolia. The Step 3 demo funds a 25 test USDC captioning invoice. The purchasing agent checks the owner’s payment budget separately at settlement. ENS identifies the provider, Uniswap supplies the invoice-token shortfall, and a ParticleCS Bloxchain governed Account controls execution.
 
 ## Sepolia governed Account
 
@@ -38,3 +38,24 @@ At block 12,278,582, `getFunctionWhitelistTargets(0xa9059cbb)` on the Account re
 To verify the rejection reason, replay the mined WETH transaction with `eth_call` using its sender, target and calldata at the preceding block (12,278,612). The Account returns `TargetNotWhitelisted(0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14, 0xa9059cbb)`.
 
 The owner signed each exact payment as a Bloxchain meta-transaction. The broadcaster paid gas to relay it. With these grants, the owner can pre-sign a known payment within its nonce and deadline constraints. A newly quoted payment still needs an owner signature. The five Step 2 transactions, including broadcaster funding and the rejected call, cost **0.000011672883651214 Sepolia ETH** in gas.
+
+## Step 3 swap preview
+
+From the repo root with Node 22.18+ and the local owner and RPC configuration, run `npm install` and `npm run step3:preview`. The script uses viem, Bloxchain's ABI and EIP-712 helpers, and Uniswap's Sepolia QuoterV2 and SwapRouter02. Its RPC methods only read or simulate. The simulation uses a recent historical block and owner signatures whose deadlines have already passed on live Sepolia. [Uniswap Sepolia deployments](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-ethereum-deployments)
+
+At [block 12,278,647](https://sepolia.etherscan.io/block/12278647), the Account held 19.99 test USDC and zero WETH. In simulation, the owner topped up the broadcaster, wrapped 0.000108060008390018 test ETH and funded the Account. The Account granted the router that WETH allowance, spent 0.000106990107316849 WETH for exactly 5.01 USDC at the 0.05% fee tier, then cleared the allowance. The ending simulated balance was 25 USDC. The eight transactions included two Account configuration batches and used 22,843,931 gas in total. At the modeled fee this was 0.000045627394114643 Sepolia ETH. The proposed limits total 33,440,000 gas at 2,994,706 wei per gas, a maximum fee of 0.00010014296864 Sepolia ETH.
+
+## Step 3 confirmed on Sepolia
+
+| Action | Receipt | Gas used |
+| --- | --- | ---: |
+| Fund broadcaster | [Block 12,278,668](https://sepolia.etherscan.io/tx/0xd0a54eecfd9580463f2a9f2c3b66c04c842f83622b2f8330069cbfb296db2dc8) | 21,000 |
+| Wrap owner ETH | [Block 12,278,669](https://sepolia.etherscan.io/tx/0x11a3ee5bfe0760a8694dba3ab32222e245ff5bbe0fbc4548e2dcab1d2b27c84c) | 133,058 |
+| Fund Account with WETH | [Block 12,278,670](https://sepolia.etherscan.io/tx/0x4387bf74d75b90cc0fafceaa25fcaf7c595b9648f9bcb28ef69a6772f7a18e9c) | 129,198 |
+| Configure swap and approval targets | [Block 12,278,672](https://sepolia.etherscan.io/tx/0xffa61da7bed8ee7df81dc3949032631f2c14dcb780255f320a8e4e65d5d6903b) | 9,244,896 |
+| Grant signer and broadcaster permissions | [Block 12,278,674](https://sepolia.etherscan.io/tx/0x625e78afd89d09bb00809a72c1e3e383f535e5e459c17d3aafdc96bd0ad3b2dc) | 8,494,419 |
+| Approve capped WETH | [Block 12,278,677](https://sepolia.etherscan.io/tx/0xb3828f42c617674c47c21a954cce8f4878d95b7f235f0fb6ba780834b4e47fb2) | 1,518,349 |
+| Swap WETH for exactly 5.01 USDC | [Block 12,278,678](https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f) | 2,002,248 |
+| Clear router allowance | [Block 12,278,680](https://sepolia.etherscan.io/tx/0xf6da5b31c381d739115290ac2acc3f3a0ab6a9c25ba89a7a81a76d8cfd530acf) | 1,300,749 |
+
+All eight receipts succeeded and used 22,843,917 gas, costing 0.000046174503451936 Sepolia ETH in total. The swap transferred 0.000106990107316849 test WETH out of the Account and 5.01 test USDC into it. At block 12,278,680 the Account held 25 USDC and 0.000001069901073169 WETH, and its WETH allowance to SwapRouter02 was zero. The owner-authorized provider payment remains a separate Step 5 action. [Swap encoding](chain/uniswap.ts) · [Simulation and balance checks](scripts/step3-swap.ts)
