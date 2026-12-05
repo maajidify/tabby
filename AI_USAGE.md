@@ -8,3 +8,4 @@
 | `TECHSTACK.md` | Transcribed the supplied document verbatim. | Provided the stack, configuration names and verification rule. |
 | `DESIGN.md` | Transcribed the supplied design verbatim. | Authored the actors, purchase flow, controls, UI and receipt fields. |
 | `IMPLEMENTATION.md`, `SPEC.md`, `BLOXCHAIN.md`, `AGENTS.md`, `DESIGN.md` | Converted the timeline into milestones, drafted the missing spec, and clarified ERC-20 permissions and evidence. | Supplied the implementation timeline and instructed minimal commits and updates as needed. |
+| `.env.example`, `.gitignore`, `TECHSTACK.md`, `IMPLEMENTATION.md`, `AGENTS.md`, `AI_USAGE.md` | Prepared the role-separated local testnet configuration and documented read-only RPC, ENS, Uniswap and package checks. Only public addresses and observations were recorded. | Requested Phase 0 setup, minimal commits and explanations before consequential actions. |

@@ -35,6 +35,7 @@ Tabby is an AI purchasing agent for Ethereum Sepolia. A user gives it a job and 
 
 ## Workflow and submission
 
+- Explain each consequential action before running it. Identify the signer, permissions or assets affected, expected testnet cost, and how the builder can verify the result. Pause before the first signed transaction for the builder’s go-ahead.
 - Work one `SPEC.md` step at a time. Stop after each step and report the change, how to run or verify it, and any transaction links. Keep the implementation within that step.
 - Write fresh event code. Use only public libraries and starter kits, and list each in the README. Keep small commits with subjects of the form `step N: short description`. Preserve history without squashing or rewriting.
 - Keep the spec, this guide, and project prompts in the repo. Log each AI-assisted file, the AI contribution, and actual human edits in `AI_USAGE.md`.
