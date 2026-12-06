@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:worker": "vite build --config vite.worker.config.ts",
     "test": "node --test job.test.ts"
   },
   "dependencies": {

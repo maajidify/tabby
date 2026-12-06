@@ -1,12 +1,13 @@
 import {propose} from '../agent/fireworks.ts';
 
-type Bindings = {
+export type Bindings = {
   FIREWORKS_API_KEY?: string;
   PROPOSAL_LIMIT?: {limit(input:{key:string}):Promise<{success:boolean}>};
 };
 
-export async function proposalResponse(request: Request, env: Bindings, choose=propose) {
-  const reply=(data:object,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
+export const reply=(data:object,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
+
+export async function readDemoPost(request:Request) {
   if(request.method!=='POST') return reply({error:'Use POST'},405);
   if(request.headers.get('Origin')!==new URL(request.url).origin) return reply({error:'Use the Tabby preview'},403);
   if(!request.headers.get('Content-Type')?.startsWith('application/json')) return reply({error:'Expected JSON'},415);
@@ -24,6 +25,12 @@ export async function proposalResponse(request: Request, env: Bindings, choose=p
   }
   let input;
   try {input=JSON.parse(body+decoder.decode());}catch{return reply({error:'Invalid JSON'},400);}
+  return input;
+}
+
+export async function proposalResponse(request: Request, env: Bindings, choose=propose) {
+  const input=await readDemoPost(request);
+  if(input instanceof Response) return input;
   if(input?.provider!=='tabby.eth'||typeof input.task!=='string'||!input.task.trim()||input.task.length>800)
     return reply({error:'Use tabby.eth and a captioning task of up to 800 characters'},400);
   if(!env.FIREWORKS_API_KEY || !env.PROPOSAL_LIMIT) return reply({error:'Live model proposals are not configured'},503);
