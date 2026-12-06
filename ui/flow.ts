@@ -1,4 +1,5 @@
-import {createPublicClient, formatUnits, http} from 'viem';
+import {createPublicClient, erc20Abi, formatUnits, http} from 'viem';
+import {account,usdc} from '../chain/uniswap.ts';
 import {sepolia} from 'viem/chains';
 import {resolveProvider} from '../chain/discovery.ts';
 import {policy} from '../agent/policy.ts';
@@ -21,7 +22,8 @@ async function requestProposal(job:JobInput) {
   return {proposal:checkProposal(result.proposal,job.provider.id),servedModel:result.servedModel};
 }
 export async function preview(input:JobInput,emit:(stage:Stage)=>void,
-  lookup=(name:string)=>resolveProvider(client,name),request=fetch,choose=requestProposal) {
+  lookup=(name:string)=>resolveProvider(client,name),request=fetch,choose=requestProposal,
+  readBalance=()=>client.readContract({address:usdc,abi:erc20Abi,functionName:'balanceOf',args:[account]})) {
   let label='ENS discovery';
   try {
     emit({label,status:'working',detail:'Resolving the invoice endpoint and Sepolia payee…'});
@@ -61,8 +63,20 @@ export async function preview(input:JobInput,emit:(stage:Stage)=>void,
     emit({label,status:'pass',detail:`Provider, Sepolia chain, USDC token and payee match. Quote expires at ${new Date(invoice.expires*1000).toLocaleTimeString()}.\n${formatUnits(BigInt(invoice.amount),6)} USDC quoted · ${formatUnits(BigInt(input.budget),6)} USDC limit.`});
     if(choice==='decline') {emit({label:'Policy decision',status:'fail',detail:'Model declined this task. No authorization requested.'});return;}
     if(!choice) {emit({label:'Policy decision',status:'waiting',detail:'Invoice checks passed. A model proposal is still required before owner review.'});return;}
-    emit({label:'Policy decision',status:'pass',detail:'Eligible for owner review. This preview leaves the invoice unpaid.'});
-    emit({label:'Owner signs',status:'waiting',detail:'Awaiting the owner’s signature on this exact invoice.'});
+    label='Account balance';
+    emit({label,status:'working',detail:'Reading the governed Account’s Sepolia USDC balance…'});
+    const balance=await readBalance();
+    const amount=BigInt(invoice.amount);
+    const balanceLink='https://sepolia.etherscan.io/address/'+account;
+    emit({label,status:'pass',detail:formatUnits(balance,6)+' test USDC available.',link:balanceLink});
+    const reason=policy(job,invoice);
+    if(reason){emit({label:'Policy decision',status:'fail',detail:reason});return;}
+    if(balance<amount){
+      emit({label:'Policy decision',status:'waiting',detail:'Funding required. The Account needs '+formatUnits(amount-balance,6)+' more test USDC to pay this invoice.'});
+      return;
+    }
+    emit({label:'Policy decision',status:'pass',detail:'The proposal, invoice and available balance passed review.'});
+    return {id:invoice.id,amount:formatUnits(amount,6),payee,provider:input.provider.id,expires:invoice.expires};
   } catch(error) {
     const reason=error instanceof Error&&error.message.length<160?error.message:'Live lookup failed. Try again.';
     emit({label,status:'fail',detail:reason});

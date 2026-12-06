@@ -23,3 +23,20 @@ test('rejects invalid requests before export', () => {
   }
   assert.throws(() => makeJob(' ', '25', 'tabby.eth'));
 });
+
+import {parseChat} from './chat.ts';
+test('chat accepts an explicit limit or asks for one and keeps the task',()=>{
+  const parsed=parseChat('Caption my product demo, max 25 USDC');
+  assert.ok('job' in parsed);
+  assert.equal(parsed.job.task,'Caption my product demo');
+  assert.equal(parsed.job.budget,'25000000');
+  const missing=parseChat('Caption a 30-second product demo');
+  assert.ok('question' in missing);
+  const follow=parseChat('25.01 USDC',missing.task);
+  assert.ok('job' in follow);
+  assert.equal(follow.job.task,'Caption a 30-second product demo');
+  assert.equal(follow.job.budget,'25010000');
+  for(const value of ['-5 USDC','1e3 USDC','5 USDC or 25 USDC','0 USDC','5 ETH','5 to 20 USDC','0.0000001 USDC']){
+    assert.ok('question' in parseChat('caption my demo, max '+value),value);
+  }
+});

@@ -103,11 +103,10 @@ The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.00000152
 
 ## Live demo
 
-1. Open [Tabby on Sepolia](https://tabby.golnk.in/). Leave the provider as `tabby.eth` and the budget at 25 USDC. Select **Run live preview**.
-2. Follow **Live agent timeline**. After ENS discovery and an invoice preflight, the Worker asks Fireworks to propose or decline the captioning service. The browser reruns the invoice policy after inference. A matching proposal and passing checks leave the new invoice awaiting owner authorization.
-3. Change **Maximum spend** to 5 and rerun. The 25 USDC quote is refused before inference. If the model service is unavailable, the browser still checks the invoice and reports the missing proposal.
-4. Under **Previous Sepolia transactions**, select **Trace settled payment**. Tabby reads the real swap receipt, recovers the owner signature, checks the governed payment receipt and verifies the 25 USDC transfer event against its canonical block. This traces the earlier settled invoice. Hover, focus or tap a partner badge and choose **Open evidence** to inspect the relevant ENS record or Sepolia transaction.
-5. Use **Download job file** to export the form inputs for the CLI. Public previews never hold a signing key.
+1. Open the [Tabby chat](https://tabby.golnk.in/) and send “caption my product demo, max 25 USDC”. If you leave out the budget, reply to Tabby with one USDC limit.
+2. Follow the ENS lookup, fresh invoice, Fireworks proposal, TypeScript checks and governed Account balance in the conversation. If funds are short, Tabby reports the difference. A funded, eligible invoice gets an **Approve payment?** prompt with its payee, amount and expiry. Approve acknowledges the preview. Wallet signing is a separate step.
+3. Send “caption my demo, max 5 USDC” to see the 25 USDC quote refused before inference. Earlier messages stay on screen and survive a refresh in the same tab. Refresh closes pending approvals.
+4. Select **Trace settled payment** to verify the earlier 25 USDC purchase. The chat reads the recorded swap and payment, recovers the owner signature and checks the USDC transfer event. Hover, focus or tap a partner badge to open its ENS record or Sepolia evidence. This preview spends no test assets.
 
 Badge artwork comes from the ENS brand page, the Uniswap protocol brand kit and Bloxchain’s own product mark. [ENS brand](https://ens.domains/brand) · [Uniswap brand assets](https://github.com/Uniswap/brand-assets/tree/main/Uniswap%20Brand%20Assets) · [Bloxchain product mark](https://bloxchain.app/favicon.svg)
 
