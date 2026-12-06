@@ -1,3 +1,5 @@
+import {proposalResponse} from './proposal.ts';
+
 // The public invoice includes only Sepolia demo terms. Amounts are USDC base units.
 const providerId = 'tabby.eth';
 const payee = '0xcdb08382062ebae1678ac1a5962ee6386e9cd789';
@@ -6,8 +8,9 @@ const lifetimeSeconds = 1800;
 const jobPattern = /^caption-([1-9][0-9]{9})-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 
 export default {
-  fetch(request) {
+  fetch(request, env = {}) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/proposal') return proposalResponse(request,env);
     function json(value, status = 200) {
       return new Response(request.method === 'HEAD' ? null : JSON.stringify(value), {
         status,

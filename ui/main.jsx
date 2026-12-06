@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makeJob } from './job.ts';
 import {preview} from './flow.ts';
+import {Timeline} from './Timeline.jsx';
 import {Evidence} from './Evidence.jsx';
 import './style.css';
 
@@ -70,10 +71,9 @@ function JobForm() {
           <div className="limit"><span>Spending limit</span><strong>{amount.trim() || '—'} <small>USDC</small></strong></div>
         </div></aside>
       </div>
-      {steps.length > 0 && <section className="flow" aria-live="polite"><h2>Live run</h2>
-        <ol>{steps.map(step => <li key={step.label} data-status={step.status}>
-          <strong>{step.label}</strong><span>{step.detail}</span>
-        </li>)}</ol></section>}
+      {steps.length > 0 && <section className="flow" aria-live="polite"><h2>Live agent timeline</h2>
+        <Timeline steps={steps} name={job?.provider.id ?? name}/>
+      </section>}
       <Evidence/>
     </main>
   </>;

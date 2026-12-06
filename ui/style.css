@@ -250,3 +250,26 @@ button:disabled { opacity:.65; cursor:wait }
 .evidence a:hover,.evidence a:focus-visible { background:#e4ebdf; text-decoration:underline }
 .evidence a span { font-size:13px }
 @media(max-width:520px){.flow li {grid-template-columns:1fr;gap:3px}}
+.flow .timeline { padding-left:12px }
+.timeline li { position:relative; border-left:2px solid #bac3b6; padding-left:18px }
+.timeline li::before { content:''; position:absolute; left:-6px; top:21px; width:10px; height:10px; border-radius:100%; background:#bac3b6 }
+.timeline li[data-status="working"]::before { background:#467441; animation:tabby-pulse 1.05s ease-out infinite }
+.timeline li[data-status="pass"]::before { background:#477642 }
+.timeline li[data-status="fail"]::before { background:#9b513e }
+.timeline li[data-status="pass"] .step-body,.timeline li[data-status="fail"] .step-body { animation:tabby-reveal .32s ease-out }
+.step-head { display:flex; flex-direction:column; gap:3px }
+.step-state { font-size:12px; color:#526254 }
+.step-body { min-width:0 }
+.step-body p,.partner-tip p { margin:0; white-space:pre-line; overflow-wrap:anywhere }
+.partner { position:relative; display:inline-block; margin:5px 0 }
+.partner .badge-button { display:inline-flex; align-items:center; gap:6px; padding:3px 8px; color:#294537; background:#fffef8; border:1px solid #acbaaa; border-radius:12px; cursor:pointer; font-size:12px; font-weight:550 }
+.partner img { width:16px; height:16px; object-fit:contain }
+.partner .partner-tip { position:absolute; top:100%; left:0; width:min(250px,67vw); z-index:3; background:#25352f; color:#fff; border-radius:7px; padding:12px; box-shadow:0 4px 12px #0002; font-size:13px }
+.partner .partner-tip a { display:inline-block; color:#d6f2c4; margin-top:6px; padding:0; border:0; background:transparent; text-decoration:underline }
+.evidence ul>li { position:relative }
+.evidence .archived { margin-top:18px }
+@keyframes tabby-pulse { 0% { box-shadow:0 0 0 0 #75946d99 } 100% { box-shadow:0 0 0 8px #75946d00 } }
+@keyframes tabby-reveal { from { opacity:.45; transform:translateY(3px) } to {opacity:1;transform:none} }
+@media(prefers-reduced-motion:reduce){.timeline li::before,.timeline li .step-body{animation:none!important}}
+
+.partner-tip[hidden] { display:none }

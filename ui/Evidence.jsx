@@ -1,17 +1,29 @@
-import React from 'react';
+import React,{useState} from 'react';
+import {PartnerBadge,Timeline} from './Timeline.jsx';
+import {explorer,hashes} from './receipts.ts';
 
-const receipts = [
-  ['Uniswap swap','5.01 USDC received','0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f'],
-  ['Allowed USDC payment','0.01 USDC sent','0x5cdadd186be4d4ad446968234f80fbd29faca58f271741c9328f841f26bf645b'],
-  ['Rejected WETH payment','Reverted onchain','0xab2bd4299f49bd18490080db12ca33f4835762f43696b76ef44948fc06ffa58d'],
-  ['Settled captioning invoice','25 USDC sent','0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80']
+const receipts=[
+  ['Uniswap swap','5.01 USDC received','Uniswap',hashes.swap],
+  ['Allowed USDC payment','0.01 USDC sent','Bloxchain',hashes.allowed],
+  ['Rejected WETH payment','The Account guard rejected a WETH transfer','Bloxchain',hashes.rejected],
+  ['Settled captioning invoice','25 USDC sent','Bloxchain',hashes.paid]
 ];
-
 export function Evidence() {
+  const [steps,setSteps]=useState([]),[busy,setBusy]=useState(false);
+  async function trace(){
+    setSteps([]);setBusy(true);
+    try {
+      const {traceSettlement}=await import('./trace.ts');
+      await traceSettlement(s=>setSteps(rows=>[...rows.filter(r=>r.label!==s.label),s]));
+    } catch {setSteps([{label:'Fund shortfall',status:'fail',detail:'The trace could not load. Try again.'}]);}
+    finally {setBusy(false);}
+  }
   return <section className="evidence">
     <h2>Previous Sepolia transactions</h2>
     <p>For the settled 25 USDC job, Fireworks proposed the captioning provider and the owner signed the payment.</p>
-    <ul>{receipts.map(([label,detail,hash]) => <li key={hash}><a href={'https://sepolia.etherscan.io/tx/'+hash} target="_blank" rel="noreferrer">
-      <b>{label}</b><span>{detail} ↗</span></a></li>)}</ul>
+    <button className="secondary" onClick={trace} disabled={busy}>{busy?'Reading Sepolia…':'Trace settled payment'}</button>
+    {steps.length>0&&<div className="flow archived" aria-live="polite"><h3>Settled job · live receipt checks</h3><Timeline steps={steps} settled/></div>}
+    <ul>{receipts.map(([label,detail,partner,hash])=><li key={hash}><a href={explorer(hash)} target="_blank" rel="noreferrer">
+      <b>{label}</b><span>{detail} ↗</span></a><PartnerBadge partner={partner} detail={detail+'. See the Sepolia receipt.'} href={explorer(hash)}/></li>)}</ul>
   </section>;
 }

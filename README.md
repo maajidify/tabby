@@ -104,22 +104,26 @@ The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.00000152
 ## Live demo
 
 1. Open [Tabby on Sepolia](https://tabby.golnk.in/). Leave the provider as `tabby.eth` and the budget at 25 USDC. Select **Run live preview**.
-2. Follow **Live run**. The browser reads the endpoint and Sepolia payee through ENS at one block, fetches a fresh invoice over HTTPS and applies the same TypeScript policy as the purchase CLI. A matching 25 USDC quote is eligible for owner review.
-3. Change **Maximum spend** to 5 and run again to see the budget refusal. Public previews use read-only RPC and leave the invoice unpaid. The Fireworks proposal and owner signature for the previously settled job are documented above.
-4. Open **Previous Sepolia transactions** to inspect the Uniswap swap, the allowed USDC transfer, the rejected WETH transfer and the settled 25 USDC invoice. **Download job file** exports the inputs for the CLI.
+2. Follow **Live agent timeline**. After ENS discovery and an invoice preflight, the Worker asks Fireworks to propose or decline the captioning service. The browser reruns the invoice policy after inference. A matching proposal and passing checks leave the new invoice awaiting owner authorization.
+3. Change **Maximum spend** to 5 and rerun. The 25 USDC quote is refused before inference. If the model service is unavailable, the browser still checks the invoice and reports the missing proposal.
+4. Under **Previous Sepolia transactions**, select **Trace settled payment**. Tabby reads the real swap receipt, recovers the owner signature, checks the governed payment receipt and verifies the 25 USDC transfer event against its canonical block. This traces the earlier settled invoice. Hover, focus or tap a partner badge and choose **Open evidence** to inspect the relevant ENS record or Sepolia transaction.
+5. Use **Download job file** to export the form inputs for the CLI. Public previews never hold a signing key.
+
+Badge artwork comes from the ENS brand page, the Uniswap protocol brand kit and Bloxchain’s own product mark. [ENS brand](https://ens.domains/brand) · [Uniswap brand assets](https://github.com/Uniswap/brand-assets/tree/main/Uniswap%20Brand%20Assets) · [Bloxchain product mark](https://bloxchain.app/favicon.svg)
 
 ### Worker routes and deployment
 
 The existing `tabby-demo-invoice` Worker serves the Vite build at `/` and hashed static files under `/assets/`. Its invoice handler serves [GET /invoice](https://tabby.golnk.in/invoice), with the original 30-minute quote, `GET /invoice?jobId=<returned jobId>` replay, HEAD support and JSON error responses. The application uses Workers Static Assets with no SPA fallback. Publish only `ui/dist` as static assets. [Cloudflare routing](https://developers.cloudflare.com/workers/static-assets/)
 
-To reproduce the deployment from the repository root with Node 22.18+ and your existing authenticated Wrangler CLI:
+Build and test from the repository root with Node 22.18+:
 
 ```sh
 npm install
 npm --prefix ui ci
 npm --prefix ui run build
 node --test tests/*.test.ts ui/job.test.ts
-wrangler deploy provider/worker.mjs --name tabby-demo-invoice --compatibility-date 2026-12-01 --assets ./ui/dist --keep-vars
 ```
 
-Use the Cloudflare account that owns the existing Worker and custom domain. Open the live demo, then check that `curl -fsS https://tabby.golnk.in/invoice` returns JSON with `providerId` equal to `tabby.eth`, `chainId` equal to `11155111` and `amount` equal to `"25000000"`. The browser uses the public Sepolia RPC and needs no wallet or API key.
+Publish the bundled `provider/worker.mjs` entry and `ui/dist` assets to the existing Worker using compatibility date `2026-12-01`. Route `/invoice` and `/api/proposal` to the Worker first. Preserve the encrypted `FIREWORKS_API_KEY` secret and the `PROPOSAL_LIMIT` rate-limit binding (namespace `1255506`, five requests per IP per 60 seconds per Cloudflare location). `POST /api/proposal` accepts a same-origin request with the provider name and task. Only the Worker calls Fireworks. [Workers Direct Upload](https://developers.cloudflare.com/workers/static-assets/direct-upload/) · [Rate-limit binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+
+Open the live demo, then check that `curl -fsS https://tabby.golnk.in/invoice` returns JSON with `providerId` equal to `tabby.eth`, `chainId` equal to `11155111` and `amount` equal to `"25000000"`. Visitors need no wallet or API key.

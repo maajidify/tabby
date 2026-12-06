@@ -1,0 +1,48 @@
+import {decodeFunctionData, erc20Abi, parseEventLogs, recoverAddress} from 'viem';
+import {basicAccountAbi} from '@bloxchain/sdk/abi';
+import {account,usdc} from '../chain/uniswap.ts';
+import {client} from './flow.ts';
+import type {Stage} from './flow.ts';
+import {hashes} from './receipts.ts';
+
+const owner='0xcdb08382062ebae1678ac1a5962ee6386e9cd789';
+const relay='0x04eb2f9a9cddb66ca0c2767609b6f7d84757301f';
+function requireEvidence(condition:boolean) {
+  if(!condition)throw Error('The Sepolia evidence differs from the recorded job.');
+}
+export async function traceSettlement(emit:(s:Stage)=>void) {
+  let label='Fund shortfall';
+  try {
+    emit({label,status:'working',detail:'Reading the earlier Uniswap swap receipt…'});
+    requireEvidence(await client.getChainId()===11155111);
+    const swap=await client.getTransactionReceipt({hash:hashes.swap});
+    const transfers=parseEventLogs({abi:erc20Abi,eventName:'Transfer',logs:swap.logs.filter(log=>log.address.toLowerCase()===usdc)});
+    requireEvidence(swap.status==='success'&&transfers.some(t=>t.args.to.toLowerCase()===account.toLowerCase()&&t.args.value===5010000n));
+    emit({label,status:'pass',detail:`Uniswap supplied the 5.01 USDC shortfall in block ${swap.blockNumber}.`});
+    label='Owner signs';
+    emit({label,status:'working',detail:'Reading the governed call and recovering its signer…'});
+    const tx=await client.getTransaction({hash:hashes.paid});
+    requireEvidence(tx.to?.toLowerCase()===account.toLowerCase()&&tx.from.toLowerCase()===relay);
+    const handler=decodeFunctionData({abi:basicAccountAbi,data:tx.input});
+    if(handler.functionName!=='requestAndApproveExecution')throw Error('Unexpected payment handler.');
+    const meta=handler.args[0];
+    requireEvidence((await recoverAddress({hash:meta.message,signature:meta.signature})).toLowerCase()===owner);
+    const call=decodeFunctionData({abi:erc20Abi,data:meta.data});
+    requireEvidence(meta.txRecord.params.target.toLowerCase()===usdc && call.functionName==='transfer' &&
+      call.args[0].toLowerCase()===owner && call.args[1]===25000000n);
+    emit({label,status:'pass',detail:'Recovered the owner signature for the 25 USDC transfer.'});
+    label='Pay provider';
+    emit({label,status:'working',detail:'Checking the broadcaster’s mined transaction…'});
+    const receipt=await client.getTransactionReceipt({hash:hashes.paid});
+    requireEvidence(receipt.status==='success' && receipt.transactionHash===hashes.paid);
+    emit({label,status:'pass',detail:`Governed payment mined in block ${receipt.blockNumber}.`});
+    label='Verify payment';
+    emit({label,status:'working',detail:'Verifying the USDC transfer against the canonical block…'});
+    const block=await client.getBlock({blockNumber:receipt.blockNumber});
+    requireEvidence(block.hash===receipt.blockHash);
+    const payments=parseEventLogs({abi:erc20Abi,eventName:'Transfer',logs:receipt.logs.filter(log=>log.address.toLowerCase()===usdc)});
+    requireEvidence(payments.some(p=>p.args.from.toLowerCase()===account.toLowerCase() &&
+      p.args.to.toLowerCase()===owner&&p.args.value===25000000n));
+    emit({label,status:'pass',detail:'Verified the governed Account paid the invoice payee exactly 25 USDC.'});
+  } catch { emit({label,status:'fail',detail:'Could not verify this step against Sepolia. Retry the trace.'}); }
+}

@@ -7,17 +7,18 @@ const endpoint='https://tabby.golnk.in/invoice';
 const invoice=await provider.fetch(new Request(endpoint)).json();
 const input={task:'Caption this clip',provider:{id:'tabby.eth',service:'English captions'},budget:'25000000'};
 const lookup=async()=>({endpoint,payee:invoice.payee,blockNumber:10n});
+const propose=async()=>({proposal:{choice:'propose' as const,providerId:'tabby.eth',reason:'Matches the caption task.'},servedModel:'fixture'});
 async function run(budget:string, quote:object) {
   const steps:Stage[]=[];
   await preview({...input,budget},s=>steps.push(s),lookup,async url=>{
     assert.equal(url,endpoint);
     return Response.json(quote);
-  });
+  },propose);
   return steps;
 }
 test('a matching fresh quote is eligible, and lower budget or changed payee is refused',async()=>{
   const ok=await run(input.budget,invoice);
-  assert.deepEqual(ok.filter(s=>s.status==='pass').map(s=>s.label),['ENS discovery','Provider invoice','Purchase checks','Policy decision']);
+  assert.deepEqual(ok.filter(s=>s.status==='pass').map(s=>s.label),['ENS discovery','Provider invoice','Model proposal','Purchase checks','Policy decision']);
   for(const [budget,quote,why] of [['5000000',invoice,/budget/], [input.budget,{...invoice,payee:'0x0000000000000000000000000000000000000001'},/Payee/]] as const){
     const last=(await run(budget,quote)).at(-1)!;
     assert.equal(last.status,'fail');
@@ -28,4 +29,12 @@ test('unavailable ENS records stop before invoice fetch',async()=>{
   const steps:Stage[]=[];
   await preview(input,s=>steps.push(s),async()=>{throw Error('Missing ENS records')},async()=>assert.fail('unexpected request'));
   assert.deepEqual(steps.map(s=>s.status),['working','fail','fail']);
+});
+
+test('a model failure preserves the invoice checks and holds owner review',async()=>{
+  const steps:Stage[]=[];
+  await preview(input,s=>steps.push(s),lookup,async()=>Response.json(invoice),async()=>{throw Error('Service unavailable')});
+  assert.equal(steps.findLast(s=>s.label==='Purchase checks')?.status,'pass');
+  assert.equal(steps.at(-1)?.status,'waiting');
+  assert.ok(!steps.some(s=>s.label==='Owner signs'));
 });
