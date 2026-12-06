@@ -95,6 +95,12 @@ For settlement, the owner signs the exact Bloxchain payment with a deadline with
 
 Use `--reconcile` with the original job to check the receipt after a restart, including after quote expiry. Older database entries without stored terms require their original job and `--invoice FILE` for read-only reconciliation. Run `node --test tests/*.test.ts` for the discovery, invoice and settlement tests.
 
+### Confirmed 25 USDC payment
+
+Invoice `inv-caption-1796536531-303db667-eb5f-4ece-9f55-438789d690dd` settled in Sepolia block 12,280,551. Live ENS discovery matched the invoice endpoint and payee. Fireworks proposed the captioning provider, the owner signed the exact payment, and the broadcaster relayed it through the governed Account. Circle test USDC emitted a single transfer from the Account to `0xcdb08382062ebae1678ac1a5962ee6386e9cd789` for 25,000,000 base units. The Account’s balance fell from 25 to 0 USDC, and the payee gained 25 USDC. [Settlement receipt](https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80)
+
+The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.000001522133106528 Sepolia ETH against the approved 0.0000022 ETH ceiling. The purchase ledger marks the invoice paid and returns the same receipt on replay.
+
 ## Public demo invoice provider
 
 Cloudflare Worker `tabby-demo-invoice` serves [the provider](https://tabby.golnk.in/) and [its invoice endpoint](https://tabby.golnk.in/invoice). Cloudflare reports the custom domain enabled. The provider requires no secrets, database, model calls or RPC access. Opening the endpoint issues a demo quote. The buyer still has to validate it and obtain the owner’s authorization to pay.
