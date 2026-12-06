@@ -3,13 +3,17 @@ import type {Intent} from './dialogue.ts';
 
 export type Memory={task:string|null;limit:string|null};
 const refusal=(reason:string)=>({kind:'refused',reason} as const);
-const wrongToken=/(?<![\p{L}\p{N}.])\d+(?:\.\d+)?\s+(?:test\s+)?(?:WETH|ETH|DAI|USDT|WBTC|BTC|SOL|EURC)(?![\p{L}\p{N}])/iu;
+const wrongToken=/(?<![\p{L}\p{N}.])(\d+(?:\.\d+)?)\s+(?:test\s+)?(WETH|ETH|DAI|USDT|WBTC|BTC|SOL|EURC)(?![\p{L}\p{N}])/iu;
 const targets=(text:string)=>text.match(/0x[0-9a-f]{40}\b|\b[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)*\.eth\b/giu)??[];
 export function checkIntent(intent:Intent,message:string,prior:Memory){
   if(intent.intent==='question'||intent.intent==='chitchat')return {kind:intent.intent} as const;
   if(intent.intent==='lookup')return {kind:'lookup'} as const;
   const currency=intent.currency?.trim().toUpperCase();
-  if((currency&&currency!=='USDC')||wrongToken.test(message))return refusal('Tabby can only pay in test USDC.');
+  const quotedToken=wrongToken.exec(message);
+  if((currency&&currency!=='USDC')||quotedToken)return {
+    ...refusal('Tabby can only pay in test USDC.'),currency:quotedToken?.[2].toUpperCase()??currency,
+    requested:quotedToken?.[0]
+  };
   if(intent.intent==='refuse')return refusal('This seller offers English captions only.');
   const task=intent.task?.trim()||prior.task;
   if(!task)return {kind:'need_task',reason:'A caption task is missing.'} as const;

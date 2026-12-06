@@ -90,7 +90,7 @@ function checkedReply(raw:string,outcome:string,facts:Facts){
   const text=parts.map(s=>/[.!?]$/.test(s)?s:s+'.').join(' ');
   const supplied=Object.values(facts);
   const allowed=new Set(supplied.flatMap(s=>amounts(s).map(normalizeValue)));
-  if(amounts(text).some(v=>!allowed.has(normalizeValue(v))))return {error:'Use only numbers in the facts.'};
+  if(amounts(text).some(v=>!allowed.has(normalizeValue(v))))return {error:'Remove unsupported numbers. You may explain the reason without amounts.'};
   const knownRefs=new Set(supplied.flatMap(references));
   if(references(text).some(ref=>!knownRefs.has(ref)))return {error:'Use only the supplied names and links.'};
   if(outcome!=='need_budget'&&/\b(?:what(?:’s| is)? your|give me (?:a|your)|please (?:set|provide|specify) (?:a|your)) (?:spending )?(?:budget|limit)/i.test(text))

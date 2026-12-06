@@ -23,7 +23,9 @@ test('budget questions apply to purchases only; unsupported currencies fail firs
   for(const intent of ['lookup','question','chitchat'] as const)assert.equal(checkIntent({...sample,intent,budget_usdc:null},'Anything?',empty).kind,intent);
   for(const currency of ['WETH','ETH','DAI','USDT','BTC'])
     assert.equal(checkIntent({...sample,currency,budget_usdc:null},'Buy captioning',empty).kind,'refused');
-  assert.equal(checkIntent({...sample,currency:'USDC',budget_usdc:null},'Buy me 10 WETH of captioning',empty).kind,'refused');
+  const wrong=checkIntent({...sample,currency:'USDC',budget_usdc:null},'Buy me 10 WETH of captioning',empty);
+  assert.equal(wrong.kind,'refused');
+  assert.ok('requested' in wrong&&wrong.requested==='10 WETH');
   assert.equal(checkIntent({...sample,currency:'USDC'},'Use 30 USDC, not WETH.',empty).kind,'purchase');
 });
 test('payee evidence and session memory cannot authorize another recipient',()=>{

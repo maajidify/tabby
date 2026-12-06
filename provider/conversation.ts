@@ -42,7 +42,9 @@ async function execute(intent:Intent,prior:Awaited<ReturnType<typeof history>>,o
     return {outcome:'question',facts};
   }
   if(action.kind==='chitchat')return {outcome:'chitchat',facts:{service:'Tabby can find a caption seller and review test USDC bills.'}};
-  if(action.kind==='refused')return {outcome:'refused',facts:{reason:action.reason,...(intent.currency?{requested_currency:intent.currency}:{})}};
+  if(action.kind==='refused')return {outcome:'refused',facts:{reason:action.reason,
+    ...('currency' in action&&action.currency?{requested_currency:action.currency}:{}),
+    ...('requested' in action&&action.requested?{user_requested_amount:action.requested+' requested. No payment was sent.'}:{})}};
   if(action.kind==='need_budget'||action.kind==='need_task')return {outcome:action.kind,facts:{reason:action.reason},
     memo:action.kind==='need_budget'?{task:action.task,limit:null}:undefined};
   if(action.kind==='lookup'){
