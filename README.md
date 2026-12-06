@@ -2,6 +2,8 @@
 
 Tabby is an ETHGlobal Agentic Markets project for Ethereum Sepolia. The Step 3 demo funds a 25 test USDC captioning invoice. The purchasing agent checks the owner’s payment budget separately at settlement. ENS identifies the provider, Uniswap supplies the invoice-token shortfall, and a ParticleCS Bloxchain governed Account controls execution.
 
+[Project and transaction dashboard](https://tabby.golnk.in/) · [Open the chat](https://tabby.golnk.in/chat) · [Builder feedback](FEEDBACK.md)
+
 ## Sepolia governed Account
 
 Step 1 is complete. The owner called the official Bloxchain BasicFactory once to create Tabby’s Account. Step 2 payment permissions and transaction evidence are recorded below. [Purchase specification](SPEC.md)
@@ -46,6 +48,8 @@ From the repo root with Node 22.18+ and the local owner and RPC configuration, r
 At [block 12,278,647](https://sepolia.etherscan.io/block/12278647), the Account held 19.99 test USDC and zero WETH. In simulation, the owner topped up the broadcaster, wrapped 0.000108060008390018 test ETH and funded the Account. The Account granted the router that WETH allowance, spent 0.000106990107316849 WETH for exactly 5.01 USDC at the 0.05% fee tier, then cleared the allowance. The ending simulated balance was 25 USDC. The eight transactions included two Account configuration batches and used 22,843,931 gas in total. At the modeled fee this was 0.000045627394114643 Sepolia ETH. The proposed limits total 33,440,000 gas at 2,994,706 wei per gas, a maximum fee of 0.00010014296864 Sepolia ETH.
 
 ## Step 3 confirmed on Sepolia
+
+Tabby quotes the USDC shortfall across v3 fee tiers using [Sepolia QuoterV2](https://sepolia.etherscan.io/address/0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3). The governed Account calls `exactOutputSingle` on [Sepolia SwapRouter02](https://sepolia.etherscan.io/address/0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E) with itself as recipient and `amountInMaximum` set to the chosen quote plus 1%, rounded up. [Quote and select the pool](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/scripts/step3-swap.ts#L47-L64) · [Encode the cap and swap](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/chain/uniswap.ts#L18-L30) · [Simulate the governed calls and confirm allowance cleanup](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/scripts/step3-swap.ts#L144-L152)
 
 | Action | Receipt | Gas used |
 | --- | --- | ---: |
@@ -103,7 +107,7 @@ The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.00000152
 
 ## Live demo
 
-1. Open the [Tabby chat](https://tabby.golnk.in/) and send “caption my product demo, max 25 USDC”. Send **go**, **again** or **retry** to preview the same task with a fresh invoice. A new task inherits the last USDC limit used in this tab, including after a refresh. Include a new limit to change it. Tabby asks for a limit on the first task if you omit it.
+1. Open the [Tabby chat](https://tabby.golnk.in/chat) and send “caption my product demo, max 25 USDC”. Send **go**, **again** or **retry** to preview the same task with a fresh invoice. A new task inherits the last USDC limit used in this tab, including after a refresh. Include a new limit to change it. Tabby asks for a limit on the first task if you omit it.
 2. Follow the ENS lookup, fresh invoice, Fireworks proposal, TypeScript checks and governed Account balance in the conversation. If funds are short, Tabby reports the difference. A funded, eligible invoice gets an **Approve payment?** prompt with its payee, amount and expiry. Approve acknowledges the preview. Wallet signing is a separate step.
 3. Send “caption my demo, max 5 USDC” to see the 25 USDC quote refused before inference. Earlier messages stay on screen and survive a refresh in the same tab. Refresh closes pending approvals.
 4. Select **Trace settled payment** to verify the earlier 25 USDC purchase. The chat reads the recorded swap and payment, recovers the owner signature and checks the USDC transfer event. Hover, focus or tap a partner badge to open its ENS record or Sepolia evidence. This preview spends no test assets.
@@ -112,7 +116,9 @@ Badge artwork comes from the ENS brand page, the Uniswap protocol brand kit and 
 
 ### Worker routes and deployment
 
-The existing `tabby-demo-invoice` Worker serves the Vite build at `/` and hashed static files under `/assets/`. Its invoice handler serves [GET /invoice](https://tabby.golnk.in/invoice), with the original 30-minute quote, `GET /invoice?jobId=<returned jobId>` replay, HEAD support and JSON error responses. The application uses Workers Static Assets with no SPA fallback. Publish only `ui/dist` as static assets. [Cloudflare routing](https://developers.cloudflare.com/workers/static-assets/)
+The existing `tabby-demo-invoice` Worker serves the landing page at `/`, the read-only chat at `/chat` and hashed static files under `/assets/`. Its invoice handler serves [GET /invoice](https://tabby.golnk.in/invoice), with the original 30-minute quote, `GET /invoice?jobId=<returned jobId>` replay, HEAD support and JSON error responses. The application uses Workers Static Assets with automatic HTML handling and no SPA fallback. Publish only `ui/dist` as static assets. [Cloudflare routing](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)
+
+**Add the demo video.** Open Cloudflare → Workers & Pages → **tabby-demo-invoice** → **Settings** → **Variables and Secrets**. Add a **Text** variable named `DEMO_VIDEO_URL`, paste the public or unlisted YouTube watch/share URL, and select **Deploy**. Refresh the homepage. The poster appears until a valid link is set. The page loads the video ID from `/api/demo-video`, so updating the link requires no frontend rebuild.
 
 Build and test from the repository root with Node 22.18+:
 
@@ -123,6 +129,6 @@ npm --prefix ui run build
 node --test tests/*.test.ts ui/job.test.ts
 ```
 
-Publish the bundled `provider/worker.mjs` entry and `ui/dist` assets to the existing Worker using compatibility date `2026-12-01`. Route `/invoice` and `/api/proposal` to the Worker first. Preserve the encrypted `FIREWORKS_API_KEY` secret and the `PROPOSAL_LIMIT` rate-limit binding (namespace `1255506`, five requests per IP per 60 seconds per Cloudflare location). `POST /api/proposal` accepts a same-origin request with the provider name and task. Only the Worker calls Fireworks. [Workers Direct Upload](https://developers.cloudflare.com/workers/static-assets/direct-upload/) · [Rate-limit binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+Publish the bundled `provider/worker.mjs` entry and `ui/dist` assets to the existing Worker using compatibility date `2026-12-01`. Route `/invoice`, `/api/proposal` and `/api/demo-video` to the Worker first. Preserve the encrypted `FIREWORKS_API_KEY` secret, optional `DEMO_VIDEO_URL` text variable and `PROPOSAL_LIMIT` rate-limit binding (namespace `1255506`, five requests per IP per 60 seconds per Cloudflare location). `POST /api/proposal` accepts a same-origin request with the provider name and task. Only the Worker calls Fireworks. [Workers Direct Upload](https://developers.cloudflare.com/workers/static-assets/direct-upload/) · [Rate-limit binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
 
 Open the live demo, then check that `curl -fsS https://tabby.golnk.in/invoice` returns JSON with `providerId` equal to `tabby.eth`, `chainId` equal to `11155111` and `amount` equal to `"25000000"`. Visitors need no wallet or API key.

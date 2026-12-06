@@ -31,6 +31,8 @@ header {
   gap:12px;
 }
 .brand {
+  color:inherit;
+  text-decoration:none;
   font:bold 35px Georgia,serif;
   letter-spacing:-2px;
 }

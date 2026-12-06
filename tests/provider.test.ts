@@ -30,3 +30,15 @@ test('endpoint rejects expired IDs, alternate terms and unsupported methods', as
   assert.equal(await provider.fetch(new Request(origin+'/invoice',{method:'HEAD'})).text(),'');
   assert.equal((await get('/invoice')).headers.get('cache-control'),'no-store');
 });
+
+test('demo settings accept a YouTube share or watch link and otherwise keep the poster', async () => {
+  const id = 'aB3_5-7890Z';
+  const config = (value?: string) => provider.fetch(new Request(origin+'/api/demo-video'), {DEMO_VIDEO_URL:value}).json();
+  for (const url of ['https://youtu.be/'+id+'?si=example', 'https://www.youtube.com/watch?v='+id, 'https://youtube.com/shorts/'+id]) {
+    assert.deepEqual(await config(url), {videoId:id});
+  }
+  for (const url of [undefined, '', 'https://youtube.com.example/watch?v='+id, 'https://youtu.be/bad', 'http://youtu.be/'+id]) {
+    assert.deepEqual(await config(url), {videoId:null});
+  }
+  assert.equal(provider.fetch(new Request(origin+'/api/demo-video',{method:'POST'})).status,405);
+});

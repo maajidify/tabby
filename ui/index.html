@@ -1,10 +1,227 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f5f4ed" />
-    <title>Chat with Tabby · Tabby</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#25352f">
+    <meta name="description" content="Follow a captioning invoice from ENS discovery to a verified, owner-authorized USDC payment on Ethereum Sepolia.">
+    <title>Tabby · Governed agent payments</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/landing.css">
   </head>
-  <body><div id="root"></div><script type="module" src="/main.jsx"></script></body>
+  <body class="landing">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="/" aria-label="Tabby home"><i class="mark" aria-hidden="true"></i>Tabby</a>
+        <nav aria-label="On this page"><a href="#how">How it works</a><a href="#transactions">Transactions</a></nav>
+        <span class="network"><i aria-hidden="true"></i>Ethereum Sepolia</span>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="title">
+        <div><h1 id="title">Tabby<span>.</span></h1>
+          <p class="pitch">An AI agent with a wallet that can't pay the wrong thing</p>
+        </div>
+        <div class="hero-action"><a class="chat-link" href="/chat">Open chat <span aria-hidden="true">→</span></a>
+          <small>Read-only · No wallet needed</small>
+        </div>
+      </section>
+
+      <section aria-label="Demo video">
+        <div class="demo-frame" id="demo-frame">
+          <div class="demo-poster">
+            <div class="poster-copy">
+              <i class="film-mark" aria-hidden="true"></i>
+              <h2>Demo video</h2><p>Walkthrough coming soon.</p>
+            </div>
+            <a class="paper-receipt" href="https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80" aria-label="View the settled 25 USDC captioning invoice on Sepolia Etherscan">
+              <span class="receipt-top"><strong>Tabby</strong><span>Payment receipt</span></span>
+              <span class="receipt-amount">25.00 <small>test USDC</small></span>
+              <span class="receipt-bottom"><span>tabby.eth</span><span class="receipt-status">✓ Settled</span></span>
+            </a>
+          </div>
+        </div>
+        <a id="watch-on-youtube" class="watch-link" hidden>Watch on YouTube ↗</a>
+      </section>
+
+      <section class="page-section" id="how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol class="steps">
+          <li><h3>Set a budget</h3><p>Ask for captions and give Tabby a spending limit in test USDC.</p></li>
+          <li><h3>Find the provider</h3><p>Tabby resolves <strong>tabby.eth</strong> to an invoice endpoint and a Sepolia payee.</p></li>
+          <li><h3>Check the invoice</h3><p>Fireworks proposes the purchase. TypeScript checks the payee, token, budget and expiry.</p></li>
+          <li><h3>Fund the gap</h3><p>For the recorded purchase, Uniswap supplied exactly the missing 5.01 USDC.</p></li>
+          <li><h3>Pay and verify</h3><p>The owner signed the transfer. The broadcaster relayed it and Tabby verified the USDC receipt.</p></li>
+        </ol>
+      </section>
+
+      <section class="page-section" id="partners" aria-labelledby="partners-title">
+        <h2 id="partners-title">Partner integrations</h2>
+        <div class="partners-grid">
+          <section class="integration" aria-labelledby="blox-title">
+            <img src="/marks/bloxchain.svg" alt="" width="38" height="38">
+            <h3 id="blox-title">Bloxchain</h3>
+            <p>The governed Account allowed a USDC transfer and rejected a WETH transfer to the same payee. Its onchain rule restricts the token contract.</p>
+            <div class="proof-links">
+              <a href="https://sepolia.etherscan.io/tx/0x5cdadd186be4d4ad446968234f80fbd29faca58f271741c9328f841f26bf645b">Allowed USDC payment ↗</a>
+              <a href="https://sepolia.etherscan.io/tx/0xab2bd4299f49bd18490080db12ca33f4835762f43696b76ef44948fc06ffa58d">Rejected WETH payment ↗</a>
+            </div>
+          </section>
+          <section class="integration" aria-labelledby="uniswap-title">
+            <img src="/marks/uniswap.svg" alt="" width="38" height="38">
+            <h3 id="uniswap-title">Uniswap</h3>
+            <p>The Account held 19.99 USDC against a 25 USDC invoice. A capped WETH swap bought the 5.01 USDC shortfall, then the Account cleared the router allowance.</p>
+            <div class="proof-links">
+              <a href="https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f">Exact-output swap ↗</a>
+              <a href="https://sepolia.etherscan.io/tx/0xf6da5b31c381d739115290ac2acc3f3a0ab6a9c25ba89a7a81a76d8cfd530acf">Allowance cleared ↗</a>
+            </div>
+          </section>
+          <section class="integration" aria-labelledby="ens-title">
+            <img src="/marks/ens.svg" alt="" width="38" height="38">
+            <h3 id="ens-title">ENS</h3>
+            <p>Tabby reads the endpoint and payee from <strong>tabby.eth</strong> for each purchase. A mismatch between the resolved address and the invoice stops the run.</p>
+            <div class="proof-links">
+              <a href="https://sepolia.app.ens.domains/tabby.eth">Resolve tabby.eth ↗</a>
+              <a href="https://sepolia.etherscan.io/tx/0x20df42b143038db09dd660b9f0a2c87404007b9b09314fdb900da1f7940ec88e">Provider record update ↗</a>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page-section" id="transactions" aria-labelledby="history-title">
+        <h2 id="history-title">Transaction history</h2>
+        <div class="ledger">
+          <div class="ledger-head"><p>Recorded Sepolia receipts</p><span>21 confirmed · 1 reverted</span></div>
+          <table id="receipt-table">
+            <caption class="sr-only">Recorded Tabby transactions, newest block first. Each receipt opens on Sepolia Etherscan.</caption>
+            <thead><tr><th scope="col">Action</th><th scope="col">Block</th><th scope="col">Outcome</th><th scope="col">Receipt</th></tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row">Settle 25 USDC captioning invoice</th><td class="block">12,280,551</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80" aria-label="Receipt for Settle 25 USDC captioning invoice"><span class="short-hash">0x5861…9f80 </span>↗</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Publish ENS provider records</th><td class="block">12,280,503</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0x20df42b143038db09dd660b9f0a2c87404007b9b09314fdb900da1f7940ec88e" aria-label="Receipt for Publish ENS provider records"><span class="short-hash">0x20df…c88e </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Register tabby.eth</th><td class="block">12,280,502</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0x4c796d5f26bed756cc83335e42241658c7c3d1fbb1089d777f2f1985dc9dd36c" aria-label="Receipt for Register tabby.eth"><span class="short-hash">0x4c79…d36c </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Commit name registration</th><td class="block">12,280,496</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xd56bc56733d24c8c869bb7191b4bb26a6475d0e08315b2078e0fcebb95b61320" aria-label="Receipt for Commit name registration"><span class="short-hash">0xd56b…1320 </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Approve ENS registration fee</th><td class="block">12,280,495</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xc8e73e9056479dae802c17c23099aafae214f37c360c18b2f0812dfda5f2a3eb" aria-label="Receipt for Approve ENS registration fee"><span class="short-hash">0xc8e7…a3eb </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Mint ENS registration currency</th><td class="block">12,280,494</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xf37795cbaf316761076eb981d8a7ef1c83a09a44e4a92c484eee3a09c9911043" aria-label="Receipt for Mint ENS registration currency"><span class="short-hash">0xf377…1043 </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Deploy ENS resolver</th><td class="block">12,280,493</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0x90de6389399cf1f75e46748af21a0dfa1fba09721275610f81953773cdbcbcf1" aria-label="Receipt for Deploy ENS resolver"><span class="short-hash">0x90de…bcf1 </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Clear router allowance</th><td class="block">12,278,680</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xf6da5b31c381d739115290ac2acc3f3a0ab6a9c25ba89a7a81a76d8cfd530acf" aria-label="Receipt for Clear router allowance"><span class="short-hash">0xf6da…0acf </span>↗</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Swap WETH for 5.01 USDC</th><td class="block">12,278,678</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f" aria-label="Receipt for Swap WETH for 5.01 USDC"><span class="short-hash">0xf739…5e3f </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Approve capped WETH allowance</th><td class="block">12,278,677</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xb3828f42c617674c47c21a954cce8f4878d95b7f235f0fb6ba780834b4e47fb2" aria-label="Receipt for Approve capped WETH allowance"><span class="short-hash">0xb382…7fb2 </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Grant swap permissions</th><td class="block">12,278,674</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0x625e78afd89d09bb00809a72c1e3e383f535e5e459c17d3aafdc96bd0ad3b2dc" aria-label="Receipt for Grant swap permissions"><span class="short-hash">0x625e…b2dc </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Configure swap targets</th><td class="block">12,278,672</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xffa61da7bed8ee7df81dc3949032631f2c14dcb780255f320a8e4e65d5d6903b" aria-label="Receipt for Configure swap targets"><span class="short-hash">0xffa6…903b </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Fund Account with WETH</th><td class="block">12,278,670</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0x4387bf74d75b90cc0fafceaa25fcaf7c595b9648f9bcb28ef69a6772f7a18e9c" aria-label="Receipt for Fund Account with WETH"><span class="short-hash">0x4387…8e9c </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Wrap Sepolia ETH into WETH</th><td class="block">12,278,669</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0x11a3ee5bfe0760a8694dba3ab32222e245ff5bbe0fbc4548e2dcab1d2b27c84c" aria-label="Receipt for Wrap Sepolia ETH into WETH"><span class="short-hash">0x11a3…c84c </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Top up broadcaster for swap</th><td class="block">12,278,668</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xd0a54eecfd9580463f2a9f2c3b66c04c842f83622b2f8330069cbfb296db2dc8" aria-label="Receipt for Top up broadcaster for swap"><span class="short-hash">0xd0a5…2dc8 </span>↗</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Reject WETH payment</th><td class="block">12,278,613</td>
+                <td><span class="outcome reverted">Reverted</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xab2bd4299f49bd18490080db12ca33f4835762f43696b76ef44948fc06ffa58d" aria-label="Receipt for Reject WETH payment"><span class="short-hash">0xab2b…a58d </span>↗</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Allow 0.01 USDC payment</th><td class="block">12,278,611</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0x5cdadd186be4d4ad446968234f80fbd29faca58f271741c9328f841f26bf645b" aria-label="Receipt for Allow 0.01 USDC payment"><span class="short-hash">0x5cda…645b </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Grant signing and relay roles</th><td class="block">12,278,609</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xc71918bf6526c6fe615f68af4e2a80467f70b073b28a16a6391c184e16605526" aria-label="Receipt for Grant signing and relay roles"><span class="short-hash">0xc719…5526 </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Allowlist the USDC contract</th><td class="block">12,278,582</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xdca23a5e8d7226e62c63fff7a67d39605ad71138ece83798b10b2f8790ad7ada" aria-label="Receipt for Allowlist the USDC contract"><span class="short-hash">0xdca2…7ada </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Fund broadcaster gas</th><td class="block">12,278,569</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0xca5de37b78d7ab1ad7091ee694c7bebfafe1b41110ea2687c1cbdcb4bb3ccd76" aria-label="Receipt for Fund broadcaster gas"><span class="short-hash">0xca5d…cd76 </span>↗</a></td>
+              </tr>
+              <tr data-setup>
+                <th scope="row">Deposit 20 test USDC</th><td class="block">12,278,549</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0x0045a7087700630c32bc5f230811347ef040633aedcbf6fc46f5b1ac26134cc7" aria-label="Receipt for Deposit 20 test USDC"><span class="short-hash">0x0045…4cc7 </span>↗</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Mint governed Account</th><td class="block">12,278,500</td>
+                <td><span class="outcome confirmed">Confirmed</span></td>
+                <td><a href="https://sepolia.etherscan.io/tx/0x7183e15f11c9dc8663821a42afff90d66fbcffe58f6cc9e8136e438d0df494bf" aria-label="Receipt for Mint governed Account"><span class="short-hash">0x7183…94bf </span>↗</a></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="ledger-foot"><button type="button" id="toggle-history" class="secondary" aria-expanded="false" aria-controls="receipt-table" hidden>Show all transactions</button>
+            <a href="https://sepolia.etherscan.io/address/0x3C4a96563C916C35eE2EA483e693749AE573Ce45">Governed Account ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer><div class="footer-inner"><span class="brand"><i class="mark" aria-hidden="true"></i>Tabby</span>
+      <nav aria-label="Project resources">
+        <a href="https://github.com/maajidify/tabby">GitHub repo ↗</a>
+        <a href="https://github.com/maajidify/tabby/blob/main/README.md">README ↗</a>
+        <a href="https://github.com/maajidify/tabby/blob/main/FEEDBACK.md">FEEDBACK.md ↗</a>
+      </nav>
+    </div></footer>
+    <script type="module" src="/landing.js"></script>
+  </body>
 </html>

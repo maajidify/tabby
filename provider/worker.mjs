@@ -7,6 +7,21 @@ const token = '0x1c7d4b196cb0c7b01d743fbc6116a902379c7238';
 const lifetimeSeconds = 1800;
 const jobPattern = /^caption-([1-9][0-9]{9})-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 
+function youtubeVideoId(value) {
+  if (!value || !URL.canParse(value)) return null;
+  const url = new URL(value);
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+  let id;
+  if (url.hostname === 'youtu.be') {
+    id = url.pathname.slice(1);
+  } else if (['www.youtube.com', 'youtube.com', 'm.youtube.com'].includes(url.hostname)) {
+    id = url.pathname === '/watch'
+      ? url.searchParams.get('v')
+      : /^\/(?:embed|shorts|live)\/([^/]+)$/.exec(url.pathname)?.[1];
+  }
+  return typeof id === 'string' && /^[\w-]{11}$/.test(id) ? id : null;
+}
+
 export default {
   fetch(request, env = {}) {
     const url = new URL(request.url);
@@ -24,7 +39,8 @@ export default {
     }
 
     if (request.method !== 'GET' && request.method !== 'HEAD') return json({error:'Use GET or HEAD'}, 405);
-    // Cloudflare serves files from ui/dist first, including index.html at /.
+    if (url.pathname === '/api/demo-video') return json({videoId:youtubeVideoId(env.DEMO_VIDEO_URL)});
+    // Workers Static Assets serves index.html at / and chat.html at /chat.
     if (url.pathname !== '/invoice') return json({error:'Unknown endpoint'}, 404);
     if ([...url.searchParams.keys()].some(k => k !== 'jobId') || url.searchParams.getAll('jobId').length > 1) {
       return json({error:'Only one optional jobId is supported'}, 400);

@@ -84,7 +84,7 @@ function Chat(){
       return {...c,rows:[...c.rows.map(r=>r.id===row.id?{...r,answer:reply}:r),{id:row.id+'choice',user:true,text:approved?'Approve':'Decline'}]};
     });
   }
-  return <><header><div className="bar"><div className="brand"><i className="mark" aria-hidden="true"/>Tabby</div>
+  return <><header><div className="bar"><a className="brand" href="/" aria-label="Tabby home"><i className="mark" aria-hidden="true"/>Tabby</a>
     <span className="network"><i aria-hidden="true"/>Ethereum Sepolia</span></div></header>
     <main><h1>Chat with Tabby<span>.</span></h1>
     <div className="transcript" role="log" aria-label="Purchase conversation" aria-live="polite" ref={log}
