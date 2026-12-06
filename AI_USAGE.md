@@ -53,6 +53,7 @@
 | `ui/{main.jsx,chat.ts,board.jsx,style.css,job.test.ts,WalletConnect.jsx,PaymentReview.jsx,wallet.ts}`, `README.md`, `AI_USAGE.md` | Removed the wallet connection and payment controls from the public chat. Kept old receipt links, closed saved reviews and documented the wallet-free demo. | Chose to remove the feature when a real MetaMask connection could not be verified. |
 | `ui/public/{tabby-logo.png,favicon.ico}`, `ui/{index.html,chat.html,dashboard.html,main.jsx,style.css,landing.css}`, `AI_USAGE.md` | Generated the cat mark with the built-in image generator. Sized it for the site headers, footers and browser tabs. | Reviewed the header and favicon preview and approved this design. |
 | `ui/marks/{tabby-tab-16.png,tabby-tab-32.png}`, `ui/public/apple-touch-icon.png`, `ui/{index.html,chat.html,dashboard.html}`, `AI_USAGE.md` | Exported the approved mark as browser PNGs and a mobile touch icon. Linked each page to the new icons. | Reported that the original favicon did not appear. |
+| `LICENSE`, `AI_USAGE.md` | Added GitHub’s standard MIT text and the 2026 Tabby contributors copyright notice. | Selected the MIT license for the project. |
 
 ### Tabby logo prompt
 
