@@ -55,6 +55,7 @@
 | `ui/marks/{tabby-tab-16.png,tabby-tab-32.png}`, `ui/public/apple-touch-icon.png`, `ui/{index.html,chat.html,dashboard.html}`, `AI_USAGE.md` | Exported the approved mark as browser PNGs and a mobile touch icon. Linked each page to the new icons. | Reported that the original favicon did not appear. |
 | `LICENSE`, `AI_USAGE.md` | Added GitHub’s standard MIT text and the 2026 Tabby contributors copyright notice. | Selected the MIT license for the project. |
 | `DESIGN.md`, `TECHSTACK.md`, `ETHGLOBAL_RULES.md`, `AI_USAGE.md` | Documented the shipped chat, operator permissions, partner clients and Worker configuration. Updated the evidence status. | Requested documentation for judges and builders. |
+| `README.md`, `AI_USAGE.md` | Added the approved logo, a live demo walkthrough, installation commands, partner code links and a Sepolia evidence guide. Verified the swap, WETH cap and allowance reset against the receipts. | Asked for a judge-ready README explaining the Uniswap integration and selected the MIT license. |
 
 ### Tabby logo prompt
 

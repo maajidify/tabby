@@ -1,12 +1,79 @@
+<img align="right" src="ui/public/tabby-logo.png" width="88" height="88" alt="Tabby’s green cat logo">
+
 # Tabby
 
-Tabby is an ETHGlobal Agentic Markets project for Ethereum Sepolia. The Step 3 demo funds a 25 test USDC captioning invoice. The purchasing agent checks the owner’s payment budget separately at settlement. ENS identifies the provider, Uniswap supplies the invoice-token shortfall, and a ParticleCS Bloxchain governed Account controls execution.
+Tabby is an AI purchasing agent for Ethereum Sepolia. Give it a captioning job and a spending limit. It finds the seller through ENS, reads the bill and checks whether the wallet can pay.
 
-[Project](https://tabby.golnk.in/) · [Chat](https://tabby.golnk.in/chat) · [Dashboard](https://tabby.golnk.in/dashboard) · [Builder feedback](FEEDBACK.md)
+**[Try the chat](https://tabby.golnk.in/chat)** · [Dashboard](https://tabby.golnk.in/dashboard) · [Live invoice](https://tabby.golnk.in/invoice) · [Builder feedback](FEEDBACK.md)
 
-## Sepolia governed Account
+The demo wallet held **19.99 test USDC** against a **25 test USDC** bill. A Uniswap v3 swap supplied the missing **5.01 USDC**. The owner then signed the exact payment through a Bloxchain Account. You can verify both transactions on Sepolia. [Funding swap](https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f) · [Invoice payment](https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80)
 
-Step 1 is complete. The owner called the official Bloxchain BasicFactory once to create Tabby’s Account. Step 2 payment permissions and transaction evidence are recorded below. [Purchase specification](SPEC.md)
+## Live demo
+
+Open the chat in a browser. Anyone can review a live bill without a wallet or API key. New chat requests end with a decision. The **Check the earlier payment** button reads the original receipt.
+
+| Try this in chat | What to look for |
+| --- | --- |
+| “What captioning services are available?” | Tabby looks up `tabby.eth` and returns the seller’s billing details. A lookup needs no budget. |
+| “Caption my launch video, max 30 test USDC.” | Follow the live invoice, model proposal, spending checks and wallet balance. |
+| “Caption my launch video, max 5 test USDC.” | The 25 USDC invoice exceeds the limit. Tabby explains the refusal. |
+| “Buy me 10 WETH of captioning.” Then ask “Why did you refuse that?” | Tabby explains its USDC-only payment rule using the decision saved in your session. |
+
+The dashboard separates live balances and decisions from the 22 recorded Sepolia transactions. Its **25.01 test USDC** paid includes the 25 USDC caption bill and an earlier 0.01 USDC permissions test. [Open the dashboard](https://tabby.golnk.in/dashboard)
+
+## Partner integrations
+
+| Partner | What Tabby uses | Where to verify it |
+| --- | --- | --- |
+| **Uniswap Foundation** | QuoterV2 compares WETH prices for the USDC shortfall. SwapRouter02 delivers the exact USDC amount under a maximum WETH input. | [Quote selection](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/scripts/step3-swap.ts#L47-L64) · [Cap and swap calldata](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/chain/uniswap.ts#L18-L30) · [Swap receipt](https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f) |
+| **ENS** | The Sepolia universal resolver reads the invoice endpoint and payment address for `tabby.eth` at the same block. The buyer compares the bill against those records. | [Discovery client](chain/discovery.ts#L14-L54) · [Published records](https://sepolia.etherscan.io/tx/0x20df42b143038db09dd660b9f0a2c87404007b9b09314fdb900da1f7940ec88e) |
+| **ParticleCS Bloxchain** | The owner signs an exact authorization. A separate broadcaster relays it. The Account allowed USDC transfers and rejected the tested WETH transfer. | [Authorization and receipt checks](chain/payment.ts#L33-L70) · [Permitted transfer](https://sepolia.etherscan.io/tx/0x5cdadd186be4d4ad446968234f80fbd29faca58f271741c9328f841f26bf645b) · [Rejected transfer](https://sepolia.etherscan.io/tx/0xab2bd4299f49bd18490080db12ca33f4835762f43696b76ef44948fc06ffa58d) |
+
+## How Tabby makes a decision
+
+Fireworks interprets the request and proposes a provider. TypeScript checks the job, network, token, payee, price, spending limit and expiry. The application checks the budget and recipient. The Account enforces its approved contract targets onchain. A fresh operator payment requires the owner’s signature. [Purchase policy](agent/policy.ts#L9-L17) · [Architecture and roles](DESIGN.md)
+
+The demo seller issues 30-minute captioning invoices. The public service demonstrates billing and settlement verification. The demo payee is controlled by the team. The chat reports the actual Fireworks model used for each reply. [Invoice provider](provider/worker.mjs) · [Model and policy flow](provider/conversation.ts)
+
+Zod validates the model’s intent. Invalid structured output gets one retry. A secure, HTTP-only cookie links follow-ups to the visitor’s private session in D1. The public dashboard shows decision categories, measured step times and verified receipts. [Dialogue validation](agent/dialogue.ts) · [Private sessions](provider/session.ts) · [Public run log](provider/run-log.ts)
+
+## Run locally
+
+Use Node.js 22.18 or later and npm. From a fresh checkout, install both sets of dependencies.
+
+```sh
+git clone https://github.com/maajidify/tabby.git
+cd tabby
+npm install
+npm --prefix ui ci
+```
+
+Run the tests, then build the static pages and the Cloudflare Worker.
+
+```sh
+node --test tests/*.test.ts ui/job.test.ts
+npm --prefix ui run build
+npm --prefix ui run build:worker
+```
+
+The outputs are `ui/dist/` and `provider/dist/worker.mjs`. For local layout work, run `npm --prefix ui run dev` and open the URL Vite prints. The hosted Worker provides the complete chat and invoice API. [Runtime and configuration](TECHSTACK.md)
+
+| Directory | Contents |
+| --- | --- |
+| [`agent/`](agent/) | Fireworks intent and replies, spending policy and SQLite purchase reservations. |
+| [`chain/`](chain/) | ENS lookup, Uniswap calls, Bloxchain authorizations and receipt verification. |
+| [`provider/`](provider/) | Cloudflare Worker, sample invoice provider, chat sessions and D1 schemas. |
+| [`ui/`](ui/) | Landing page, chat, dashboard and transaction history. |
+| [`scripts/`](scripts/) · [`tests/`](tests/) | Operator previews, production chat checks and automated tests. |
+
+## Sepolia transaction evidence
+
+### Sepolia governed Account
+
+The owner minted the spending Account through the official Bloxchain BasicFactory. [Account on Etherscan](https://sepolia.etherscan.io/address/0x3C4a96563C916C35eE2EA483e693749AE573Ce45) · [Mint receipt](https://sepolia.etherscan.io/tx/0x7183e15f11c9dc8663821a42afff90d66fbcffe58f6cc9e8136e438d0df494bf)
+
+<details>
+<summary>Mint, roles, timelock and gas</summary>
 
 | Mint evidence | Verified value |
 | --- | --- |
@@ -24,7 +91,14 @@ To verify the deployment, inspect the factory’s `BloxCloned` event in the rece
 
 The mint used the Sepolia catalog from `@bloxchain/contracts@2.0.0`, the ABI and `basicFactorySendGasLimit` from `@bloxchain/sdk@2.0.2`, and `viem@2.58.10` for encoding, signing and decoding. The gas helper returned a 100,000,000 gas limit. [Bloxchain integration guide](https://github.com/PracticalParticle/Bloxchain-Protocol/blob/main/docs/getting-started.md) · [Phase 0 setup evidence](IMPLEMENTATION.md)
 
-## Step 2 funding and payment permissions
+</details>
+
+### Step 2 funding and payment permissions
+
+The same transfer selector, recipient and base-unit amount produced two different outcomes. The Account allowed the 0.01 USDC test and reverted the WETH call. [Allowed USDC](https://sepolia.etherscan.io/tx/0x5cdadd186be4d4ad446968234f80fbd29faca58f271741c9328f841f26bf645b) · [Rejected WETH](https://sepolia.etherscan.io/tx/0xab2bd4299f49bd18490080db12ca33f4835762f43696b76ef44948fc06ffa58d)
+
+<details>
+<summary>Funding, allowlist, role grants and rejection evidence</summary>
 
 | Confirmed on Sepolia | Evidence |
 | --- | --- |
@@ -41,15 +115,16 @@ To verify the rejection reason, replay the mined WETH transaction with `eth_call
 
 The owner signed each exact payment as a Bloxchain meta-transaction. The broadcaster paid gas to relay it. With these grants, the owner can pre-sign a known payment within its nonce and deadline constraints. A newly quoted payment still needs an owner signature. The five Step 2 transactions, including broadcaster funding and the rejected call, cost **0.000011672883651214 Sepolia ETH** in gas.
 
-## Step 3 swap preview
+</details>
 
-From the repo root with Node 22.18+ and the local owner and RPC configuration, run `npm install` and `npm run step3:preview`. The script uses viem, Bloxchain's ABI and EIP-712 helpers, and Uniswap's Sepolia QuoterV2 and SwapRouter02. Its RPC methods only read or simulate. The simulation uses a recent historical block and owner signatures whose deadlines have already passed on live Sepolia. [Uniswap Sepolia deployments](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-ethereum-deployments)
-
-At [block 12,278,647](https://sepolia.etherscan.io/block/12278647), the Account held 19.99 test USDC and zero WETH. In simulation, the owner topped up the broadcaster, wrapped 0.000108060008390018 test ETH and funded the Account. The Account granted the router that WETH allowance, spent 0.000106990107316849 WETH for exactly 5.01 USDC at the 0.05% fee tier, then cleared the allowance. The ending simulated balance was 25 USDC. The eight transactions included two Account configuration batches and used 22,843,931 gas in total. At the modeled fee this was 0.000045627394114643 Sepolia ETH. The proposed limits total 33,440,000 gas at 2,994,706 wei per gas, a maximum fee of 0.00010014296864 Sepolia ETH.
-
-## Step 3 confirmed on Sepolia
+### Step 3 confirmed on Sepolia
 
 Tabby quotes the USDC shortfall across v3 fee tiers using [Sepolia QuoterV2](https://sepolia.etherscan.io/address/0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3). The governed Account calls `exactOutputSingle` on [Sepolia SwapRouter02](https://sepolia.etherscan.io/address/0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E) with itself as recipient and `amountInMaximum` set to the chosen quote plus 1%, rounded up. [Quote and select the pool](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/scripts/step3-swap.ts#L47-L64) · [Encode the cap and swap](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/chain/uniswap.ts#L18-L30) · [Simulate the governed calls and confirm allowance cleanup](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/scripts/step3-swap.ts#L144-L152)
+
+The **0.05% pool** filled the order. The Account spent **0.000106990107316849 test WETH** for **5.01 test USDC**. Its approval capped spending at **0.000108060008390018 WETH**. After the swap, the Account reset the router allowance to zero. [Capped approval](https://sepolia.etherscan.io/tx/0xb3828f42c617674c47c21a954cce8f4878d95b7f235f0fb6ba780834b4e47fb2) · [Swap](https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f) · [Allowance reset](https://sepolia.etherscan.io/tx/0xf6da5b31c381d739115290ac2acc3f3a0ab6a9c25ba89a7a81a76d8cfd530acf)
+
+<details>
+<summary>All eight funding transactions and gas costs</summary>
 
 | Action | Receipt | Gas used |
 | --- | --- | ---: |
@@ -62,11 +137,16 @@ Tabby quotes the USDC shortfall across v3 fee tiers using [Sepolia QuoterV2](htt
 | Swap WETH for exactly 5.01 USDC | [Block 12,278,678](https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f) | 2,002,248 |
 | Clear router allowance | [Block 12,278,680](https://sepolia.etherscan.io/tx/0xf6da5b31c381d739115290ac2acc3f3a0ab6a9c25ba89a7a81a76d8cfd530acf) | 1,300,749 |
 
-All eight receipts succeeded and used 22,843,917 gas, costing 0.000046174503451936 Sepolia ETH in total. The swap transferred 0.000106990107316849 test WETH out of the Account and 5.01 test USDC into it. At block 12,278,680 the Account held 25 USDC and 0.000001069901073169 WETH, and its WETH allowance to SwapRouter02 was zero. The owner-authorized provider payment remains a separate Step 5 action. [Swap encoding](chain/uniswap.ts) · [Simulation and balance checks](scripts/step3-swap.ts)
+All eight receipts succeeded and used 22,843,917 gas, costing 0.000046174503451936 Sepolia ETH in total. The swap transferred 0.000106990107316849 test WETH out of the Account and 5.01 test USDC into it. At block 12,278,680 the Account held 25 USDC and 0.000001069901073169 WETH, and its WETH allowance to SwapRouter02 was zero. The owner later authorized the separate 25 USDC provider payment. [Swap encoding](chain/uniswap.ts) · [Simulation and balance checks](scripts/step3-swap.ts)
 
-## Step 4 ENSv2 registration on Sepolia
+</details>
+
+### Step 4 ENSv2 registration on Sepolia
 
 `tabby.eth` is registered to `0xCDb08382062eBAE1678aC1a5962EE6386E9CD789` through **2027-01-03 05:51:12 UTC**. The Sepolia universal resolver returned the live HTTPS invoice endpoint for `com.tabby.invoice` and `0xcdb08382062ebae1678ac1a5962ee6386e9cd789` for the Sepolia payment address (coin type 2158638759). The invoice fetched from that endpoint matched the resolved payee and passed the purchase policy for 25 test USDC. [Resolver contract](https://sepolia.etherscan.io/address/0x34614053Bcc07dD9F7BB28BB0e23a1F53Ff993c7) · [Public invoice](https://tabby.golnk.in/invoice)
+
+<details>
+<summary>Registration, published records and gas costs</summary>
 
 | Owner transaction | Gas used | Sepolia receipt |
 | --- | ---: | --- |
@@ -79,7 +159,28 @@ All eight receipts succeeded and used 22,843,917 gas, costing 0.0000461745034519
 
 The registrar collected 0.613701 ENS MockUSDC and the remaining allowance was zero. The six successful receipts total 2,339,889 gas and 0.000002429074317489 Sepolia ETH in fees, within the approved 0.0000042739968 ETH ceiling. The quoted 25 Circle test USDC is a separate demo invoice.
 
-## Step 5 purchasing agent
+</details>
+
+### Confirmed 25 USDC payment
+
+Invoice `inv-caption-1796536531-303db667-eb5f-4ece-9f55-438789d690dd` settled in Sepolia block 12,280,551. Live ENS discovery matched the invoice endpoint and payee. Fireworks proposed the captioning provider, the owner signed the exact payment, and the broadcaster relayed it through the governed Account. Circle test USDC emitted a single transfer from the Account to `0xcdb08382062ebae1678ac1a5962ee6386e9cd789` for 25,000,000 base units. The Account’s balance fell from 25 to 0 USDC, and the payee gained 25 USDC. [Settlement receipt](https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80)
+
+The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.000001522133106528 Sepolia ETH against the approved 0.0000022 ETH ceiling. The purchase ledger marks the invoice paid and returns the same receipt on replay.
+
+## Operator reference
+
+### Step 3 swap preview
+
+`npm run step3:preview` checks the demo Account at a recent Sepolia block. It reports `swapRequired: false` when the wallet already covers the 25 USDC bill. Simulating a shortfall requires a Sepolia RPC supporting `eth_simulateV1` and the original owner signer in `.wallets/owner/.env`. Its RPC calls only read or simulate. [Funding script](scripts/step3-swap.ts) · [Sepolia Uniswap deployments](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-ethereum-deployments)
+
+<details>
+<summary>Original preflight block and gas ceilings</summary>
+
+At [block 12,278,647](https://sepolia.etherscan.io/block/12278647), the Account held 19.99 test USDC and zero WETH. In simulation, the owner topped up the broadcaster, wrapped 0.000108060008390018 test ETH and funded the Account. The Account granted the router that WETH allowance, spent 0.000106990107316849 WETH for exactly 5.01 USDC at the 0.05% fee tier, then cleared the allowance. The ending simulated balance was 25 USDC. The eight transactions included two Account configuration batches and used 22,843,931 gas in total. At the modeled fee this was 0.000045627394114643 Sepolia ETH. The proposed limits total 33,440,000 gas at 2,994,706 wei per gas, a maximum fee of 0.00010014296864 Sepolia ETH.
+
+</details>
+
+### Step 5 purchasing agent
 
 The owner supplies the task, budget and provider ENS name. The CLI resolves the invoice endpoint and Sepolia payment address at the same block, fetches the invoice over HTTPS and checks the payee before calling Fireworks. The TypeScript policy checks the job, provider, chain, token, amount, budget and expiry. [Discovery](chain/discovery.ts) · [Purchase policy](agent/purchase.ts)
 
@@ -99,50 +200,20 @@ For settlement, the owner signs the exact Bloxchain payment with a deadline with
 
 Use `--reconcile` with the original job to check the receipt after a restart, including after quote expiry. Older database entries without stored terms require their original job and `--invoice FILE` for read-only reconciliation. Run `node --test tests/*.test.ts` for the discovery, invoice and settlement tests.
 
-### Confirmed 25 USDC payment
-
-Invoice `inv-caption-1796536531-303db667-eb5f-4ece-9f55-438789d690dd` settled in Sepolia block 12,280,551. Live ENS discovery matched the invoice endpoint and payee. Fireworks proposed the captioning provider, the owner signed the exact payment, and the broadcaster relayed it through the governed Account. Circle test USDC emitted a single transfer from the Account to `0xcdb08382062ebae1678ac1a5962ee6386e9cd789` for 25,000,000 base units. The Account’s balance fell from 25 to 0 USDC, and the payee gained 25 USDC. [Settlement receipt](https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80)
-
-The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.000001522133106528 Sepolia ETH against the approved 0.0000022 ETH ceiling. The purchase ledger marks the invoice paid and returns the same receipt on replay.
-
-## Live demo
-
-Open the dashboard for the current wallet balance, live ENS records, purchase receipts, decisions and measured step times. The historical demo includes 22 Sepolia transactions. Its 25.01 test USDC total includes the 0.01 permission test and the 25 USDC caption purchase. The six highlights link to their receipts. All 22 receipts together cost 0.000138673577144716 test ETH, including the reverted WETH call. [Dashboard](https://tabby.golnk.in/dashboard)
-
-1. Ask “What captioning services are available?” Tabby returns the seller’s current ENS records. A lookup needs no budget.
-2. Ask “Please caption my product launch video with a budget limit of 30 test USDC”. The chat streams the actual lookup, bill, model proposal, checks and wallet balance. A shortfall appears in the review. “Again” reuses the task and limit.
-3. Try “Buy me 10 WETH of captioning”, then “Why did you refuse that?” The explanation uses the recorded decision for your session. “What did you pay?” uses verified receipts. The chat distinguishes earlier verified purchases from new bill reviews.
-4. A funded bill ends with the model’s explanation and the policy result. The public chat reviews bills without connecting a visitor’s wallet or sending a transaction.
-5. Choose **Check the earlier payment** to inspect the original 25 USDC receipt. Hover, focus or tap partner badges to open the records. [Chat](https://tabby.golnk.in/chat)
-
-The Worker sends free text to Fireworks Nexus with high reasoning and temperature zero. Zod checks the intent. After a truncated response, the one retry leaves more room for the final JSON. The payment policy validates the token, resolved payee, exact integer amount, spending limit and expiry. A separate Fireworks call explains the checked outcome. Each answer names its serving model. The current Fireworks credential supports Nexus routing. Direct requests for Kimi K3.1 Pro returned HTTP 403. [Fireworks Nexus](https://fireworks.ai/product/nexus) · [Intent and replies](agent/dialogue.ts) · [Spending checks](agent/intent-policy.ts) · [Invoice checks](agent/policy.ts)
-
-A secure HTTP-only cookie identifies a private chat session. D1 stores factual decisions before generating their explanations. The public dashboard stores decision categories, timings, model names and verified payment receipts. Earlier CLI payments have no step timings. [Session storage](provider/session.ts) · [Public log](provider/run-log.ts)
-
-During the December 6 production checks, the 30 USDC request reached a real 25 USDC bill. The spending wallet held 20 test USDC. Tabby reported the 5 USDC shortfall. The six acceptance cases spent nothing. A separate check confirmed the earlier 25 USDC settlement. [Balance check block](https://sepolia.etherscan.io/block/12281846) · [Earlier payment](https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80) · [Production test script](scripts/check-chat.mjs)
-
-Badge artwork comes from the ENS brand page, the Uniswap protocol brand kit and Bloxchain’s own product mark. [ENS brand](https://ens.domains/brand) · [Uniswap brand assets](https://github.com/Uniswap/brand-assets/tree/main/Uniswap%20Brand%20Assets) · [Bloxchain product mark](https://bloxchain.app/favicon.svg)
-
 ### Worker routes and deployment
 
-The existing `tabby-demo-invoice` Worker serves the landing page at `/`, the chat at `/chat`, the dashboard at `/dashboard` and hashed static files under `/assets/`. Its invoice handler serves [GET /invoice](https://tabby.golnk.in/invoice), with the original 30-minute quote, `GET /invoice?jobId=<returned jobId>` replay, HEAD support and JSON error responses. The application uses Workers Static Assets with automatic HTML handling and no SPA fallback. Publish only `ui/dist` as static assets. [Cloudflare routing](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)
+Publish `ui/dist/` as Workers Static Assets and `provider/dist/worker.mjs` as the module for `tabby-demo-invoice`. The deployment uses compatibility date `2026-12-01`. Send `/invoice` and the Tabby `/api/` routes to the Worker. Serve `/`, `/chat`, `/dashboard` and their static assets through the asset service. [Bindings and schemas](TECHSTACK.md#configuration) · [Cloudflare direct upload](https://developers.cloudflare.com/workers/static-assets/direct-upload/)
 
-**Add the demo video.** Open Cloudflare → Workers & Pages → **tabby-demo-invoice** → **Settings** → **Variables and Secrets**. Add a **Text** variable named `DEMO_VIDEO_URL`, paste the public or unlisted YouTube watch/share URL, and select **Deploy**. Refresh the homepage. The poster appears until a valid link is set. The page loads the video ID from `/api/demo-video`, so updating the link requires no frontend rebuild.
+Set `FIREWORKS_API_KEY` as an encrypted Worker secret. The public Worker uses D1 for sessions, run summaries and earlier verified payments. Wallet keys stay with the operator. The retired public preparation and signing endpoints return HTTP 410.
 
-Build and test from the repository root with Node 22.18+:
+Check the deployment with `curl -fsS https://tabby.golnk.in/invoice`. Expect `providerId` equal to `tabby.eth`, `chainId` equal to `11155111`, and `amount` equal to `"25000000"` in six-decimal USDC units. For the six hosted chat checks, run `node scripts/check-chat.mjs`. These use the deployed model and require no wallet. [Acceptance script](scripts/check-chat.mjs)
 
-```sh
-npm install
-npm --prefix ui ci
-npm --prefix ui run build
-npm --prefix ui run build:worker
-node --test --test-isolation=none tests/*.test.ts ui/job.test.ts
-```
+To add the demo video, set `DEMO_VIDEO_URL` to a public or unlisted YouTube URL in the Worker’s **Settings → Variables and Secrets** and deploy. The homepage reads the video ID from `/api/demo-video`.
 
-Publish `provider/dist/worker.mjs` and `ui/dist` to `tabby-demo-invoice` with compatibility date `2026-12-01`. Route `/invoice` and all Tabby `/api/` endpoints to the Worker before static assets. Keep the encrypted `FIREWORKS_API_KEY`, optional `DEMO_VIDEO_URL`, and existing `PROPOSAL_LIMIT` binding. Its limit is five AI requests per IP per minute at each Cloudflare location. Fireworks credentials belong on the server. [Workers Direct Upload](https://developers.cloudflare.com/workers/static-assets/direct-upload/)
+## Feedback and license
 
-Bind `TABBY_RUNS` to the dashboard D1 database. Apply `provider/dashboard.sql` and `provider/sessions.sql`. The public Worker reads existing payment records through the `PAYMENTS` database binding. New reviews end after the bill and balance checks. The old public preparation and signing routes return HTTP 410. Owners can use the separate purchase CLI documented above. [Receipt verification](chain/payment.ts)
+Our builder feedback covers Uniswap’s exact-output swap and Bloxchain’s signing and relay permissions. Use the public feedback link in each sponsor’s form. [Public FEEDBACK.md](https://github.com/maajidify/tabby/blob/main/FEEDBACK.md) · [Uniswap developer form](https://developers.uniswap.org/hackathon-feedback) · [Bloxchain builder form](https://forms.gle/DKkTisEkeEeh7nay7)
 
-Production acceptance checks are read-only. A same-origin `POST /api/chat-checks` with an empty JSON object runs two cases. It corrupts two real completions to verify the retry limit. It also compares a real invoice to a smaller budget after a separate model recommends the seller. The response includes the model identifiers and policy result. The public `GET` uses a labeled malformed fixture. Run `node scripts/check-chat.mjs` to repeat the six public checks without a wallet. [Acceptance checks](provider/checks.ts)
+Tabby’s original code uses the MIT license. The dependency manifests list the public libraries used during the event. The AI usage log records assisted files, the Tabby logo prompt and the team’s contributions. [MIT license](LICENSE) · [Root packages](package.json) · [UI packages](ui/package.json) · [AI usage](AI_USAGE.md)
 
-Open the live demo, then check that `curl -fsS https://tabby.golnk.in/invoice` returns JSON with `providerId` equal to `tabby.eth`, `chainId` equal to `11155111` and `amount` equal to `"25000000"`. Browsing and chat need no wallet or API key.
+Partner marks come from their respective projects. [ENS brand](https://ens.domains/brand) · [Uniswap brand assets](https://github.com/Uniswap/brand-assets/tree/main/Uniswap%20Brand%20Assets) · [Bloxchain product mark](https://bloxchain.app/favicon.svg)
