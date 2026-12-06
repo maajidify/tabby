@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {parseChat} from './chat.ts';
+import {lastPreviewFromHistory,parseChat} from './chat.ts';
 import {preview} from './flow.ts';
 import {ChatStep} from './Timeline.jsx';
 import {Evidence} from './Evidence.jsx';
@@ -18,7 +18,8 @@ function loadChat(){
         if(row.step?.status==='working')return {...row,step:{...row.step,status:'waiting',detail:'Preview interrupted by refresh. Send the request again.'}};
         return row;
       });
-      return {rows,pending:typeof saved.pending==='string'?saved.pending:''};
+      const last=saved.last??lastPreviewFromHistory(rows);
+      return {rows,last,pending:typeof saved.pending==='string'?saved.pending:''};
     }
   } catch { /* Storage can be disabled in private browsing. */ }
   return {rows:[],pending:''};
@@ -62,9 +63,13 @@ function Chat(){
         const {traceSettlement}=await import('./trace.ts');
         await traceSettlement(emit);
       }else {
-        const result=parseChat(text,chat.pending);
-        setChat(c=>({...c,pending:result.task??''}));
-        if(result.question){append({id:run+'question',text:result.question});return;}
+        const result=parseChat(text,chat.pending,chat.last);
+        if('question' in result){
+          setChat(c=>({...c,pending:result.task,rows:[...c.rows,{id:run+'question',text:result.question}]}));
+          return;
+        }
+        setChat(c=>({...c,pending:'',last:result.terms}));
+        if(result.reused)append({id:run+'context',text:`Previewing “${result.terms.task}” with a ${result.terms.limit} USDC limit.`});
         const terms=await preview(result.job,emit);
         if(terms)append({id:run+'review',terms});
       }

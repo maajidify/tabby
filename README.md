@@ -103,7 +103,7 @@ The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.00000152
 
 ## Live demo
 
-1. Open the [Tabby chat](https://tabby.golnk.in/) and send “caption my product demo, max 25 USDC”. If you leave out the budget, reply to Tabby with one USDC limit.
+1. Open the [Tabby chat](https://tabby.golnk.in/) and send “caption my product demo, max 25 USDC”. Send **go**, **again** or **retry** to preview the same task with a fresh invoice. A new task inherits the last USDC limit used in this tab, including after a refresh. Include a new limit to change it. Tabby asks for a limit on the first task if you omit it.
 2. Follow the ENS lookup, fresh invoice, Fireworks proposal, TypeScript checks and governed Account balance in the conversation. If funds are short, Tabby reports the difference. A funded, eligible invoice gets an **Approve payment?** prompt with its payee, amount and expiry. Approve acknowledges the preview. Wallet signing is a separate step.
 3. Send “caption my demo, max 5 USDC” to see the 25 USDC quote refused before inference. Earlier messages stay on screen and survive a refresh in the same tab. Refresh closes pending approvals.
 4. Select **Trace settled payment** to verify the earlier 25 USDC purchase. The chat reads the recorded swap and payment, recovers the owner signature and checks the USDC transfer event. Hover, focus or tap a partner badge to open its ENS record or Sepolia evidence. This preview spends no test assets.
