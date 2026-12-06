@@ -82,3 +82,18 @@ node --test tests/step5.test.ts
 Set `FIREWORKS_API_KEY` in the server's local `.env`. An accepted proposal returns `awaiting_owner` and the exact transfer terms. The live Fireworks run used GLM-5.3 Flash through Nexus `auto` and Fireworks reported $0.00004014 for that proposal. A separate 8 USDC invoice was refused against a 5 USDC budget.
 
 For settlement, the owner signs the matching Bloxchain meta-transaction with a deadline within the invoice validity period. The broadcaster signs the Sepolia transaction for `requestAndApproveExecution`. Pass its serialized hex in a local file using `--signed FILE` on the same command with `RPC_URL` configured. The [settlement client](chain/settle.ts) validates both authorizations, simulates the exact transfer, records its hash, and broadcasts the signed bytes. Use `--reconcile` to check a pending receipt after restarting, or supply the identical signed bytes again after a transmission failure. A paid job returns its saved receipt. The Step 5 demo verified proposal and refusal live, and verified receipt replay with a local fixture.
+
+## Public demo invoice provider
+
+Cloudflare Worker `tabby-demo-invoice` serves [the provider](https://tabby.golnk.in/) and [its invoice endpoint](https://tabby.golnk.in/invoice). Cloudflare reports the custom domain enabled. The provider requires no secrets, database, model calls or RPC access. Opening the endpoint issues a demo quote. The buyer still has to validate it and obtain the owner’s authorization to pay.
+
+`GET /invoice` issues a 25 test USDC captioning invoice on Sepolia, valid for 30 minutes. To retrieve that same invoice, use `GET /invoice?jobId=<returned jobId>` before it expires. A fresh call to the bare endpoint starts a new job. For Step 5, use the same job ID, provider ID `tabby.eth`, and the independently verified payee in the owner job. The demo payee is `0xcdb08382062ebae1678ac1a5962ee6386e9cd789`. Until ENS resolution is demonstrated, identify this as the fixed-provider configuration. Local tests checked the quote against Tabby’s purchase policy and confirmed an 8-digit base-unit amount of `25000000` exceeds a 5 USDC job budget.
+
+### Reproduce the deployment
+
+1. In Cloudflare **Workers & Pages**, create a Worker named `tabby-demo-invoice` from the Hello World starter, or open the existing Worker for an update.
+2. Choose **Edit code**, replace the entry module with the contents of [provider/worker.mjs](provider/worker.mjs), and choose **Deploy**. Leave bindings and environment variables empty.
+3. Open **Settings → Domains & Routes → Add → Custom Domain**, enter `tabby.golnk.in` and confirm. Cloudflare provisions HTTPS and manages DNS. In the `golnk.in` zone the resulting record is **AAAA**, name **tabby**, IPv6 **100::**, **Proxied**, TTL **Auto**. The custom domain and record already exist for this deployment.
+4. Open the invoice endpoint above. Run `node tests/provider.test.ts` from the repository root for local contract tests.
+
+The service uses features included in the Workers Free plan. [Custom Domain setup](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) · [Free plan limits](https://developers.cloudflare.com/workers/platform/pricing/)
