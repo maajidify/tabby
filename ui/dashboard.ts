@@ -14,7 +14,7 @@ const receipts: Receipt[] = [
     {milestone: ['Bloxchain', 'The owner opened a wallet with built-in safety rules.']}],
   ["Added 20 test USDC", "0x0045a7087700630c32bc5f230811347ef040633aedcbf6fc46f5b1ac26134cc7", 12278549, 18987097563n],
   ["Added money for network fees", "0xca5de37b78d7ab1ad7091ee694c7bebfafe1b41110ea2687c1cbdcb4bb3ccd76", 12278569, 218985426000n],
-  ["Allowed USDC payments", "0xdca23a5e8d7226e62c63fff7a67d39605ad71138ece83798b10b2f8790ad7ada", 12278582, 2931581825214n],
+  ["Allowed USDC payments", hashes.rules, 12278582, 2931581825214n],
   ["Set who could sign and send", "0xc71918bf6526c6fe615f68af4e2a80467f70b073b28a16a6391c184e16605526", 12278609, 6381477700000n],
   ["Allowed the first payment", hashes.allowed, 12278611, 2004693600000n,
     {milestone: ['Bloxchain', 'The wallet sent 0.01 test USDC.'], paid: 10000n}],

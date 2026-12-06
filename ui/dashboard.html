@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#25352f">
+    <meta name="description" content="See Tabby’s wallet, purchase decisions, and payment receipts.">
+    <title>Agent dashboard · Tabby</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/landing.css">
+    <link rel="stylesheet" href="/monitor.css">
+  </head>
+  <body class="landing monitor">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header><div class="bar">
+      <a class="brand" href="/" aria-label="Tabby home"><i class="mark" aria-hidden="true"></i>Tabby</a>
+      <nav aria-label="Pages"><a href="/">Home</a><a href="/chat">Chat</a></nav>
+      <span class="network"><i aria-hidden="true"></i>Test money only</span>
+    </div></header>
+    <main id="main">
+      <div class="board-heading"><h1>Agent dashboard<span>.</span></h1><a class="chat-link" href="/chat">Open chat <span aria-hidden="true">→</span></a></div>
+      <div id="agent-board"><p role="status">Loading the agent’s records…</p></div>
+      <noscript>Turn on JavaScript for live balances and decisions.</noscript>
+      <section class="page-section" id="transactions" aria-labelledby="history-title">
+        <h2 id="history-title">Demo transaction history</h2>
+        <!-- recorded-receipts -->
+      </section>
+    </main>
+    <footer><div class="footer-inner"><a class="brand" href="/">Tabby</a><nav aria-label="Project links">
+      <a href="https://github.com/maajidify/tabby/blob/main/README.md">Project guide ↗</a>
+      <a href="https://github.com/maajidify/tabby/blob/main/FEEDBACK.md">Partner feedback ↗</a>
+    </nav></div></footer>
+    <script type="module" src="/board.jsx"></script>
+  </body>
+</html>

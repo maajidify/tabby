@@ -128,3 +128,6 @@ textarea { width:100%; min-width:0; resize:vertical; padding:10px 12px; border:1
 .trace:hover { background:transparent }
 @media(max-width:740px){.bar,main{width:calc(100% - 36px)}.bar{height:56px}.message{max-width:97%}}
 @media(prefers-reduced-motion:reduce){.message,.stage[data-status="working"] small::before{animation:none}}
+
+.page-links {margin-left:auto;margin-right:clamp(14px,3vw,36px)}
+.page-links a {color:#e3e9df;font-size:14px;font-weight:600;text-underline-offset:4px}

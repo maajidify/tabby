@@ -13,6 +13,7 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       input: {
+        dashboard: fileURLToPath(new URL('./dashboard.html', import.meta.url)),
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
         chat: fileURLToPath(new URL('./chat.html', import.meta.url))
       }

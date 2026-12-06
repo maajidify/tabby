@@ -102,7 +102,8 @@
 }
 @media(max-width:740px) {
   .landing .bar {height:56px}
-  .landing header nav {display:none}
+  .landing header nav {display:flex;margin-right:14px}
+  .landing header nav .wide-nav {display:none}
   .hero {align-items:flex-start;flex-direction:column;gap:18px}
   .hero-action {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .demo-poster {padding:28px;gap:22px;min-height:225px}
@@ -138,3 +139,5 @@
   .landing footer nav {gap:18px;flex-wrap:wrap}
 }
 @media(max-width:350px) {.stats {grid-template-columns:1fr}}
+
+.dashboard-link {margin:-8px 0 16px;font-size:14px}

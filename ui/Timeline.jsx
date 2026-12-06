@@ -3,6 +3,7 @@ import ens from './marks/ens.svg';
 import uniswap from './marks/uniswap.svg';
 import blox from './marks/bloxchain.svg';
 import {account} from '../chain/uniswap.ts';
+import {titles,statusText} from './stage-labels.ts';
 import {explorer,hashes} from './receipts.ts';
 
 const marks={ENS:ens,Uniswap:uniswap,Bloxchain:blox};
@@ -23,14 +24,6 @@ const badge={
   'Pay provider':['Bloxchain','The wallet sent the signed payment.',hashes.paid],
   'Verify payment':['Bloxchain','The receipt shows who received the money.',hashes.paid]
 };
-const titles={
-  'ENS discovery':'Find the seller', 'Provider invoice':'Get the bill',
-  'Model proposal':'Ask the AI', 'Purchase checks':'Check the bill',
-  'Account balance':'Check the wallet', 'Policy decision':'Decision',
-  'Fund shortfall':'Check the earlier trade', 'Owner signs':'Check the signature',
-  'Pay provider':'Find the payment', 'Verify payment':'Check the receipt'
-};
-const statusText={working:'Running',pass:'Complete',fail:'Stopped',waiting:'Waiting',skipped:'Skipped',idle:'Pending'};
 export function ChatStep({step,recorded}) {
   const {label,status,detail}=step;
   let integration;
