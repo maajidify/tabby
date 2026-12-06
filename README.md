@@ -26,6 +26,8 @@ Follow the ENS lookup, invoice, model proposal, spending checks, and wallet bala
 
 New chat requests end with a decision. Choose **Check the earlier payment** to verify the owner-signed **25 test USDC** purchase on Ethereum Sepolia. [Payment receipt](https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80)
 
+The demo slides use Remotion, React, DM Serif Text, and DM Sans. The recording guide includes the silent clips and the live chat walkthrough. [Video plan and slide exports](demo/DEMO.md)
+
 ## Partner integrations
 
 ### <img src="ui/marks/ens.svg" height="24" hspace="4" alt="">ENS finds the seller

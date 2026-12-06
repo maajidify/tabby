@@ -1,0 +1,17 @@
+{
+  "name": "tabby-demo-slides",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "remotion": "npm exec --yes --package=@remotion/cli@4.0.548 -- remotion",
+    "studio": "npm run remotion -- studio index.jsx",
+    "export": "sh export.sh"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "5.3.1",
+    "@fontsource/dm-serif-text": "5.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  }
+}
