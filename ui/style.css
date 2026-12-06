@@ -37,11 +37,8 @@ header {
   letter-spacing:-2px;
 }
 .mark {
-  width:25px;
-  height:24px;
-  border-radius:4px 4px 12px 12px;
-  background:repeating-linear-gradient(113deg,#c5e6a6 0 5px,transparent 5px 8px);
-  transform:rotate(-5deg);
+  display:block;
+  flex:none;
 }
 .network {
   gap:8px;

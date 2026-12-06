@@ -34,7 +34,7 @@ function Chat(){
     }catch(error){append({id:id+'error',system:true,text:error.message==='Please try again in one minute.'?error.message:'Chat was interrupted. Please try again.'});}
     finally{lock.current=false;setBusy(false);}
   }
-  return <><header><div className="bar"><a className="brand" href="/" aria-label="Tabby home"><i className="mark" aria-hidden="true"/>Tabby</a>
+  return <><header><div className="bar"><a className="brand" href="/" aria-label="Tabby home"><img className="mark" src="/tabby-logo.png" width="38" height="38" alt=""/>Tabby</a>
     <nav className="page-links" aria-label="Pages"><a href="/dashboard">Dashboard</a></nav>
     <span className="network"><i aria-hidden="true"/>Test money only</span></div></header>
     <main><h1>Chat with Tabby<span>.</span></h1>

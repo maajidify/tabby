@@ -94,7 +94,6 @@
 .landing footer {background:#25352f;color:#fff}
 .footer-inner {width:min(1100px,calc(100% - 64px));margin:auto;justify-content:space-between;min-height:84px}
 .landing footer .brand {font-size:26px}
-.landing footer .mark {width:20px;height:19px}
 @media(max-width:830px) {
   .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
   .steps {grid-template-columns:repeat(3,minmax(0,1fr))}
