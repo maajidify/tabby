@@ -24,7 +24,7 @@ test('rejects invalid requests before export', () => {
   assert.throws(() => makeJob(' ', '25', 'tabby.eth'));
 });
 
-import {lastPreviewFromHistory,parseChat} from './chat.ts';
+import {isReceiptRequest,lastPreviewFromHistory,parseChat} from './chat.ts';
 test('chat accepts an explicit limit or asks for one and keeps the task',()=>{
   const parsed=parseChat('Caption my product demo, max 25 USDC');
   assert.ok('job' in parsed);
@@ -69,4 +69,9 @@ test('an existing chat recovers the most recent attempted preview across budget 
     {id:'b',user:true,text:'Caption my demo'},{id:'c',user:true,text:'2.50 USDC'},{id:'cENS discovery'},
     {id:'d',user:true,text:'Trace settled payment'},{id:'x',user:true,text:'Approve'}];
   assert.deepEqual(lastPreviewFromHistory(rows),{task:'Caption my demo',limit:'2.50'});
+});
+test('both receipt commands open the earlier payment without replacing a remembered job',()=>{
+  assert.ok(isReceiptRequest('Check the earlier payment'));
+  assert.ok(isReceiptRequest('Trace settled payment'));
+  assert.ok(!isReceiptRequest('Caption my payment demo'));
 });

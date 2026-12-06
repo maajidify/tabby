@@ -3,15 +3,15 @@ import {PartnerBadge} from './Timeline.jsx';
 import {explorer,hashes} from './receipts.ts';
 
 const receipts=[
-  ['Uniswap swap','5.01 USDC received','Uniswap',hashes.swap],
-  ['Allowed USDC payment','0.01 USDC sent','Bloxchain',hashes.allowed],
-  ['Rejected WETH payment','The Account guard rejected a WETH transfer','Bloxchain',hashes.rejected],
-  ['Settled captioning invoice','25 USDC sent','Bloxchain',hashes.paid]
+  ['Trade','The wallet received 5.01 test USDC','Uniswap',hashes.swap],
+  ['First payment','The wallet sent 0.01 test USDC','Bloxchain',hashes.allowed],
+  ['Blocked payment','The wallet blocked a WETH payment','Bloxchain',hashes.rejected],
+  ['Caption bill','The seller received 25 test USDC','Bloxchain',hashes.paid]
 ];
 export function Evidence() {
-  return <section className="evidence" aria-label="Previous Sepolia transactions">
-    <strong>Previous Sepolia transactions</strong>
+  return <section className="evidence" aria-label="Earlier demo receipts">
+    <strong>Earlier demo receipts</strong>
     <ul>{receipts.map(([label,detail,partner,hash])=><li key={hash}><a href={explorer(hash)} target="_blank" rel="noreferrer">
-      <b>{label}</b><span>{detail} ↗</span></a><PartnerBadge partner={partner} detail={detail+'. See the Sepolia receipt.'} href={explorer(hash)}/></li>)}</ul>
+      <b>{label}</b><span>{detail} ↗</span></a><PartnerBadge partner={partner} detail={detail+'.'} href={explorer(hash)}/></li>)}</ul>
   </section>;
 }

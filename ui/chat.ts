@@ -3,8 +3,9 @@ import type {JobInput} from '../chain/discovery.ts';
 
 type RequestTerms = {task:string;limit:string};
 type Parsed = {job:JobInput;terms:RequestTerms;reused:boolean} | {question:string;task:string};
-const budgetQuestion='What is your maximum spend? Give one limit, for example “max 25 USDC”.';
-const taskQuestion='What would you like captioned? For example, “caption my product demo, max 25 USDC”.';
+const budgetQuestion='How much can you spend? Try “max 25 USDC”.';
+const taskQuestion='What needs captions? Try “caption my product demo”.';
+export const isReceiptRequest=(text:string)=>/^(check the earlier payment|trace settled payment)$/i.test(text.trim());
 const rerun=/^(go|again|retry)$/i;
 const budgetHint=/[€$£]|[\d.]\s*(?:usdc|usdt|usd|dollars?|eth|weth)\b|\b(?:usdc|usdt|usd|dollars?|eth|weth)$|\b(?:max(?:imum)?|budget|spend|limit)\s*(?:[=:]|[-+.\d]|$)/i;
 const budgetMarker=/(?:^|\s)(?:max(?:imum)?(?:\s+spend)?|budget(?:\s+of)?|up\s+to|for)\s*$/i;
@@ -37,7 +38,7 @@ export function lastPreviewFromHistory(rows:{id:string;user?:boolean;text?:strin
   const ids=new Set(rows.map(row=>row.id));
   let pending='',last;
   for(const row of rows){
-    if(!row.user || !row.text || /^(approve|decline|trace settled payment)$/i.test(row.text))continue;
+    if(!row.user || !row.text || /^(approve|decline)$/i.test(row.text) || isReceiptRequest(row.text))continue;
     const result=parseChat(row.text,pending);
     if('question' in result){pending=result.task;continue;}
     if(ids.has(row.id+'ENS discovery'))last=result.terms;
