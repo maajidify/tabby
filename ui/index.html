@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#25352f">
-    <meta name="description" content="Follow a captioning invoice from ENS discovery to a verified, owner-authorized USDC payment on Ethereum Sepolia.">
-    <title>Tabby · Governed agent payments</title>
+    <meta name="description" content="See how Tabby checked a caption bill and paid with test money.">
+    <title>Tabby · A wallet for caption bills</title>
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/landing.css">
   </head>
@@ -14,17 +14,17 @@
     <header>
       <div class="bar">
         <a class="brand" href="/" aria-label="Tabby home"><i class="mark" aria-hidden="true"></i>Tabby</a>
-        <nav aria-label="On this page"><a href="#how">How it works</a><a href="#transactions">Transactions</a></nav>
-        <span class="network"><i aria-hidden="true"></i>Ethereum Sepolia</span>
+        <nav aria-label="On this page"><a href="#how">How it works</a><a href="#transactions">Dashboard</a></nav>
+        <span class="network"><i aria-hidden="true"></i>Test money only</span>
       </div>
     </header>
     <main id="main">
       <section class="hero" aria-labelledby="title">
         <div><h1 id="title">Tabby<span>.</span></h1>
-          <p class="pitch">An AI agent with a wallet that can't pay the wrong thing</p>
+          <p class="pitch">An AI that checks caption bills. Its wallet blocks unapproved currencies.</p>
         </div>
-        <div class="hero-action"><a class="chat-link" href="/chat">Open chat <span aria-hidden="true">→</span></a>
-          <small>Read-only · No wallet needed</small>
+        <div class="hero-action"><a class="chat-link" href="/chat">Try the chat <span aria-hidden="true">→</span></a>
+          <small>Preview a purchase without connecting a wallet.</small>
         </div>
       </section>
 
@@ -33,12 +33,12 @@
           <div class="demo-poster">
             <div class="poster-copy">
               <i class="film-mark" aria-hidden="true"></i>
-              <h2>Demo video</h2><p>Walkthrough coming soon.</p>
+              <h2>Demo video</h2><p>The video is coming soon.</p>
             </div>
-            <a class="paper-receipt" href="https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80" aria-label="View the settled 25 USDC captioning invoice on Sepolia Etherscan">
+            <a class="paper-receipt" href="https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80" aria-label="View the receipt for the 25 test USDC payment">
               <span class="receipt-top"><strong>Tabby</strong><span>Payment receipt</span></span>
               <span class="receipt-amount">25.00 <small>test USDC</small></span>
-              <span class="receipt-bottom"><span>tabby.eth</span><span class="receipt-status">✓ Settled</span></span>
+              <span class="receipt-bottom"><span>tabby.eth</span><span class="receipt-status">✓ Paid</span></span>
             </a>
           </div>
         </div>
@@ -48,43 +48,55 @@
       <section class="page-section" id="how" aria-labelledby="how-title">
         <h2 id="how-title">How it works</h2>
         <ol class="steps">
-          <li><h3>Set a budget</h3><p>Ask for captions and give Tabby a spending limit in test USDC.</p></li>
-          <li><h3>Find the provider</h3><p>Tabby resolves <strong>tabby.eth</strong> to an invoice endpoint and a Sepolia payee.</p></li>
-          <li><h3>Check the invoice</h3><p>Fireworks proposes the purchase. TypeScript checks the payee, token, budget and expiry.</p></li>
-          <li><h3>Fund the gap</h3><p>For the recorded purchase, Uniswap supplied exactly the missing 5.01 USDC.</p></li>
-          <li><h3>Pay and verify</h3><p>The owner signed the transfer. The broadcaster relayed it and Tabby verified the USDC receipt.</p></li>
+          <li><h3>Set your limit</h3><p>Ask for captions. Tell Tabby how much it can spend.</p></li>
+          <li><h3>Find the seller</h3><p>Tabby looks up <strong>tabby.eth</strong> for billing and payment details.</p></li>
+          <li><h3>Check the bill</h3><p>The AI suggests a seller. Tabby checks the price, recipient, currency, and deadline.</p></li>
+          <li><h3>Cover the difference</h3><p>The demo wallet needed another 5.01 test USDC. Uniswap supplied it.</p></li>
+          <li><h3>Pay and check the receipt</h3><p>The owner signed. The wallet paid. Tabby checked who received the money.</p></li>
         </ol>
       </section>
 
       <section class="page-section" id="partners" aria-labelledby="partners-title">
-        <h2 id="partners-title">Partner integrations</h2>
+        <h2 id="partners-title">Who helped</h2>
         <div class="partners-grid">
           <section class="integration" aria-labelledby="blox-title">
             <img src="/marks/bloxchain.svg" alt="" width="38" height="38">
             <h3 id="blox-title">Bloxchain</h3>
-            <p>The governed Account allowed a USDC transfer and rejected a WETH transfer to the same payee. Its onchain rule restricts the token contract.</p>
-            <div class="proof-links">
-              <a href="https://sepolia.etherscan.io/tx/0x5cdadd186be4d4ad446968234f80fbd29faca58f271741c9328f841f26bf645b">Allowed USDC payment ↗</a>
-              <a href="https://sepolia.etherscan.io/tx/0xab2bd4299f49bd18490080db12ca33f4835762f43696b76ef44948fc06ffa58d">Rejected WETH payment ↗</a>
-            </div>
+            <p>Bloxchain gives Tabby a wallet with built-in safety rules.</p>
+            <details class="partner-details"><summary>Details</summary>
+              <p>The wallet allowed USDC and blocked WETH for the same recipient.</p>
+              <p>Tabby’s software checks the recipient and budget.</p>
+              <div class="proof-links">
+                <a href="https://sepolia.etherscan.io/tx/0x5cdadd186be4d4ad446968234f80fbd29faca58f271741c9328f841f26bf645b">Approved payment ↗</a>
+                <a href="https://sepolia.etherscan.io/tx/0xab2bd4299f49bd18490080db12ca33f4835762f43696b76ef44948fc06ffa58d">Blocked payment ↗</a>
+              </div>
+            </details>
           </section>
           <section class="integration" aria-labelledby="uniswap-title">
             <img src="/marks/uniswap.svg" alt="" width="38" height="38">
             <h3 id="uniswap-title">Uniswap</h3>
-            <p>The Account held 19.99 USDC against a 25 USDC invoice. A capped WETH swap bought the 5.01 USDC shortfall, then the Account cleared the router allowance.</p>
-            <div class="proof-links">
-              <a href="https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f">Exact-output swap ↗</a>
-              <a href="https://sepolia.etherscan.io/tx/0xf6da5b31c381d739115290ac2acc3f3a0ab6a9c25ba89a7a81a76d8cfd530acf">Allowance cleared ↗</a>
-            </div>
+            <p>Uniswap traded for the extra test USDC the wallet needed.</p>
+            <details class="partner-details"><summary>Details</summary>
+              <p>The wallet held 19.99 USDC toward a 25 USDC bill.</p>
+              <p>It capped the WETH trade and cleared permission afterward.</p>
+              <div class="proof-links">
+                <a href="https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f">View the trade ↗</a>
+                <a href="https://sepolia.etherscan.io/tx/0xf6da5b31c381d739115290ac2acc3f3a0ab6a9c25ba89a7a81a76d8cfd530acf">See permission removed ↗</a>
+              </div>
+            </details>
           </section>
           <section class="integration" aria-labelledby="ens-title">
             <img src="/marks/ens.svg" alt="" width="38" height="38">
             <h3 id="ens-title">ENS</h3>
-            <p>Tabby reads the endpoint and payee from <strong>tabby.eth</strong> for each purchase. A mismatch between the resolved address and the invoice stops the run.</p>
-            <div class="proof-links">
-              <a href="https://sepolia.app.ens.domains/tabby.eth">Resolve tabby.eth ↗</a>
-              <a href="https://sepolia.etherscan.io/tx/0x20df42b143038db09dd660b9f0a2c87404007b9b09314fdb900da1f7940ec88e">Provider record update ↗</a>
-            </div>
+            <p>ENS tells Tabby where to find and pay the seller.</p>
+            <details class="partner-details"><summary>Details</summary>
+              <p>Tabby reads the billing link and wallet address from tabby.eth.</p>
+              <p>It stops if the bill names a different recipient.</p>
+              <div class="proof-links">
+                <a href="https://sepolia.app.ens.domains/tabby.eth">Look up tabby.eth ↗</a>
+                <a href="https://sepolia.etherscan.io/tx/0x20df42b143038db09dd660b9f0a2c87404007b9b09314fdb900da1f7940ec88e">View the saved records ↗</a>
+              </div>
+            </details>
           </section>
         </div>
       </section>
@@ -217,9 +229,9 @@
     </main>
     <footer><div class="footer-inner"><span class="brand"><i class="mark" aria-hidden="true"></i>Tabby</span>
       <nav aria-label="Project resources">
-        <a href="https://github.com/maajidify/tabby">GitHub repo ↗</a>
-        <a href="https://github.com/maajidify/tabby/blob/main/README.md">README ↗</a>
-        <a href="https://github.com/maajidify/tabby/blob/main/FEEDBACK.md">FEEDBACK.md ↗</a>
+        <a href="https://github.com/maajidify/tabby">Code on GitHub ↗</a>
+        <a href="https://github.com/maajidify/tabby/blob/main/README.md">Project guide ↗</a>
+        <a href="https://github.com/maajidify/tabby/blob/main/FEEDBACK.md">Partner feedback ↗</a>
       </nav>
     </div></footer>
     <script type="module" src="/landing.js"></script>

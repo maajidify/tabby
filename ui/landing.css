@@ -48,6 +48,10 @@
 .steps p,.integration p {margin:0;color:#465448;font-size:15px;line-height:1.55}
 .partners-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .integration {display:flex;flex-direction:column;align-items:flex-start;padding:clamp(18px,2.5vw,30px);border:1px solid var(--rule);border-radius:10px;background:#fffef8}
+.partner-details {margin-top:auto;padding-top:14px;width:100%;grid-column:1/-1}
+.partner-details summary {width:fit-content;cursor:pointer;font-size:14px;font-weight:650;color:#294e38}
+.partner-details[open] p {margin-top:8px}
+.partner-details .proof-links {padding-top:10px}
 .integration img {object-fit:contain;object-position:left center}
 .integration h3 {margin:17px 0 8px;font-size:32px}
 .proof-links {display:grid;justify-items:start;gap:6px;margin-top:auto;padding-top:20px;font-size:13px;font-weight:650}
