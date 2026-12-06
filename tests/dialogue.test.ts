@@ -49,11 +49,25 @@ test('the reply validator rejects invented hashes, amounts and changed outcomes'
   const facts={reason:'This bill exceeds your budget.',bill:'25 test USDC',limit:'5 test USDC'};
   for(const [outcome,text] of [['approved','I approved it.'],['refused','I paid 25 test USDC.'],
     ['refused','The bill was 900 test USDC.'],['refused','The receipt is 0x12345678.']]){
-    await assert.rejects(explain('Why?', 'refused',facts,async()=>({model:'fixture',content:JSON.stringify({outcome,sentences:[text.split(' ')],sources:['reason','bill']})})),InvalidAnswer);
+    await assert.rejects(explain('Why?', 'refused',facts,async()=>({model:'fixture',content:text})),InvalidAnswer);
   }
-  const good=await explain('Why?','refused',facts,async()=>({model:'fixture',content:JSON.stringify({outcome:'refused',
-    sentences:[['Your','5','USDC','limit','is','below','the','25','USDC','bill.']],sources:['bill','limit']})}));
+  const good=await explain('Why?','refused',facts,async()=>({model:'fixture',content:'Your 5 USDC limit is below the 25 USDC bill.'}));
   assert.equal(good.model,'fixture');
+});
+test('strict intent accepts a complete object at the token limit',async()=>{
+  const intent=await understand('caption the launch',{},async()=>({model:'fixture',finish:'length',content:JSON.stringify(sample)}));
+  assert.equal(intent.attempts,1);
+});
+test('plain replies repair an incomplete sentence and preserve the actual model',async()=>{
+  let calls=0;
+  const result=await explain('again','refused',{reason:'The bill is above your limit.'},async(name,schema,messages,repair)=>{
+    assert.equal(name,'tabby_answer');assert.equal(schema,null);
+    calls++;
+    if(calls===1)return {model:'first-fixture',finish:'length',content:'The bill is'};
+    assert.equal(repair,true);
+    return {model:'second-fixture',finish:'stop',content:'The bill is above your limit.'};
+  });
+  assert.equal(result.model,'second-fixture');assert.equal(calls,2);
 });
 test('a model proposal cannot pay a real invoice above the owner limit',async()=>{
   const invoice=await provider.fetch(new Request('https://tabby.golnk.in/invoice')).json();
