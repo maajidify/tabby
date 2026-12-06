@@ -1,7 +1,15 @@
 import {fileURLToPath} from 'node:url';
 import {defineConfig} from 'vite';
+import {renderDashboard} from './dashboard.ts';
 
 export default defineConfig({
+  plugins: [{
+    name: 'tabby-receipts',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: html => html.replace('<!-- recorded-receipts -->', renderDashboard)
+    }
+  }],
   build: {
     rolldownOptions: {
       input: {

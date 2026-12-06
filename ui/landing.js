@@ -1,18 +1,3 @@
-const table = document.getElementById('receipt-table');
-const toggle = document.getElementById('toggle-history');
-const extraRows = table.querySelectorAll('tr[data-setup]');
-const count = table.querySelectorAll('tbody tr').length;
-
-function showHistory(expanded) {
-  for (const row of extraRows) row.hidden = !expanded;
-  toggle.setAttribute('aria-expanded', String(expanded));
-  toggle.textContent = expanded ? 'Show purchase highlights' : 'Show all ' + count + ' transactions';
-}
-
-showHistory(false);
-toggle.hidden = false;
-toggle.addEventListener('click', () => showHistory(toggle.getAttribute('aria-expanded') !== 'true'));
-
 async function loadDemo() {
   try {
     const response = await fetch('/api/demo-video', {signal: AbortSignal.timeout(5000)});
@@ -22,7 +7,7 @@ async function loadDemo() {
 
     const player = document.createElement('iframe');
     player.src = 'https://www.youtube-nocookie.com/embed/' + videoId;
-    player.title = 'Tabby demo walkthrough';
+    player.title = 'Watch the Tabby demo';
     player.loading = 'lazy';
     player.allow = 'encrypted-media; picture-in-picture; fullscreen';
     player.allowFullscreen = true;
