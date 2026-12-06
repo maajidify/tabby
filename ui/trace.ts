@@ -13,14 +13,14 @@ function requireEvidence(condition:boolean) {
 export async function traceSettlement(emit:(s:Stage)=>void) {
   let label='Fund shortfall';
   try {
-    emit({label,status:'working',detail:'Reading the earlier Uniswap swap receipt…'});
+    emit({label,status:'working',detail:'Checking the receipt from the earlier trade…'});
     requireEvidence(await client.getChainId()===11155111);
     const swap=await client.getTransactionReceipt({hash:hashes.swap});
     const transfers=parseEventLogs({abi:erc20Abi,eventName:'Transfer',logs:swap.logs.filter(log=>log.address.toLowerCase()===usdc)});
     requireEvidence(swap.status==='success'&&transfers.some(t=>t.args.to.toLowerCase()===account.toLowerCase()&&t.args.value===5010000n));
-    emit({label,status:'pass',detail:`Uniswap supplied the 5.01 USDC shortfall in block ${swap.blockNumber}.`});
+    emit({label,status:'pass',detail:'Uniswap added the missing 5.01 test USDC.',facts:[['Sepolia block',String(swap.blockNumber)]]});
     label='Owner signs';
-    emit({label,status:'working',detail:'Reading the governed call and recovering its signer…'});
+    emit({label,status:'working',detail:'Checking who signed the earlier payment…'});
     const tx=await client.getTransaction({hash:hashes.paid});
     requireEvidence(tx.to?.toLowerCase()===account.toLowerCase()&&tx.from.toLowerCase()===relay);
     const handler=decodeFunctionData({abi:basicAccountAbi,data:tx.input});
@@ -30,19 +30,19 @@ export async function traceSettlement(emit:(s:Stage)=>void) {
     const call=decodeFunctionData({abi:erc20Abi,data:meta.data});
     requireEvidence(meta.txRecord.params.target.toLowerCase()===usdc && call.functionName==='transfer' &&
       call.args[0].toLowerCase()===owner && call.args[1]===25000000n);
-    emit({label,status:'pass',detail:'Recovered the owner signature for the 25 USDC transfer.'});
+    emit({label,status:'pass',detail:'The owner signed the payment for 25 test USDC.'});
     label='Pay provider';
-    emit({label,status:'working',detail:'Checking the broadcaster’s mined transaction…'});
+    emit({label,status:'working',detail:'Checking whether the wallet sent the payment…'});
     const receipt=await client.getTransactionReceipt({hash:hashes.paid});
     requireEvidence(receipt.status==='success' && receipt.transactionHash===hashes.paid);
-    emit({label,status:'pass',detail:`Governed payment mined in block ${receipt.blockNumber}.`});
+    emit({label,status:'pass',detail:'The network confirmed the payment.',facts:[['Sepolia block',String(receipt.blockNumber)]]});
     label='Verify payment';
-    emit({label,status:'working',detail:'Verifying the USDC transfer against the canonical block…'});
+    emit({label,status:'working',detail:'Checking the amount and who received it…'});
     const block=await client.getBlock({blockNumber:receipt.blockNumber});
     requireEvidence(block.hash===receipt.blockHash);
     const payments=parseEventLogs({abi:erc20Abi,eventName:'Transfer',logs:receipt.logs.filter(log=>log.address.toLowerCase()===usdc)});
     requireEvidence(payments.some(p=>p.args.from.toLowerCase()===account.toLowerCase() &&
       p.args.to.toLowerCase()===owner&&p.args.value===25000000n));
-    emit({label,status:'pass',detail:'Verified the governed Account paid the invoice payee exactly 25 USDC.'});
-  } catch { emit({label,status:'fail',detail:'Could not verify this step against Sepolia. Retry the trace.'}); }
+    emit({label,status:'pass',detail:'The seller received exactly 25 test USDC from the wallet.'});
+  } catch { emit({label,status:'fail',detail:'Tabby could not verify this step. Check the receipt again.'}); }
 }

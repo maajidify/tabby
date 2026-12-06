@@ -101,6 +101,12 @@ h1 { font-size:clamp(40px,6vw,68px); margin-bottom:20px }
 .message.user { align-self:flex-end; background:#e3ecdd; border-radius:14px 2px 14px 14px }
 .who { display:block; font-size:12px; color:#526254; margin-bottom:3px }
 .message p { margin:3px 0; white-space:pre-line }
+.chat-details {margin:7px 0;font-size:13px;color:#425447}
+.chat-details summary {width:fit-content;cursor:pointer;color:#294e38;font-weight:650}
+.chat-details dl {margin:6px 0}
+.chat-details dl div {margin-top:5px}
+.chat-details dt {font-weight:650}
+.chat-details dd {margin:0;overflow-wrap:anywhere}
 .quick,.actions { margin-top:8px }
 .quick { font-size:13px; text-align:left; padding:8px 12px }
 .step-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:12px }
