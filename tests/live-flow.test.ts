@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import provider from '../provider/worker.mjs';
-import {preview} from '../ui/flow.ts';
-import type {Stage} from '../ui/flow.ts';
+import {preview} from '../agent/preview.ts';
+import type {Stage} from '../agent/preview.ts';
 const endpoint='https://tabby.golnk.in/invoice';
 const invoice=await provider.fetch(new Request(endpoint)).json();
 const input={task:'Caption this clip',provider:{id:'tabby.eth',service:'English captions'},budget:'25000000'};
