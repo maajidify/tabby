@@ -27,7 +27,8 @@ export function trackRun(now=()=>performance.now()) {
       steps.push({label:step.label,status:step.status,elapsedMs});
       starts.delete(step.label);
       boundary=tick;
-      if(step.label==='Model proposal') model=step.facts?.find(([key])=>key==='AI model')?.[1]??null;
+      const answered=step.facts?.find(([key])=>key==='AI model')?.[1];
+      if(answered)model=answered;
       if(step.billCheck) billCheck=step.billCheck;
       if(step.outcome) {
         outcome=step.outcome;

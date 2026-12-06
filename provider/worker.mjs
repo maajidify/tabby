@@ -1,3 +1,6 @@
+import {conversationResponse} from './conversation.ts';
+import {checkoutResponse} from './checkout.ts';
+import {checksResponse} from './checks.ts';
 import {proposalResponse} from './proposal.ts';
 import {previewResponse, agentStateResponse} from './monitor.ts';
 import {dashboardResponse} from './run-log.ts';
@@ -28,6 +31,9 @@ export default {
   fetch(request, env = {}, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/api/proposal') return proposalResponse(request,env);
+    if (url.pathname === '/api/chat') return conversationResponse(request,env,ctx,localInvoice);
+    if (url.pathname === '/api/chat-checks') return checksResponse(request,localInvoice,env);
+    if (url.pathname.startsWith('/api/payment/')) return checkoutResponse(request,env);
     if (url.pathname === '/api/preview') return previewResponse(request,env,ctx,localInvoice);
     if (url.pathname === '/api/dashboard') return dashboardResponse(request,env.TABBY_RUNS);
     if (url.pathname === '/api/agent-state') return agentStateResponse(request);

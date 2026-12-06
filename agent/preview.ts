@@ -7,7 +7,7 @@ import {checkProposal} from './fireworks.ts';
 import type {JobInput} from '../chain/discovery.ts';
 import type {Invoice} from './purchase.ts';
 
-export type PreviewOutcome = 'approved'|'refused'|'funds'|'model'|'error';
+export type PreviewOutcome = 'approved'|'refused'|'funds'|'model'|'error'|'lookup'|'question'|'chitchat'|'need_budget'|'need_task';
 export type Stage = {outcome?:PreviewOutcome; billCheck?:'passed'|'refused'; label:string; detail:string; status:'working'|'pass'|'fail'|'waiting'|'skipped'; link?:string; facts?:[string,string][]};
 const nextPaint=()=>new Promise<void>(done=>setTimeout(done,0));
 const refusalCopy:Record<string,string>={

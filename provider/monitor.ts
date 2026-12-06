@@ -10,7 +10,7 @@ import type {Bindings} from './proposal.ts';
 import {saveRun,trackRun} from './run-log.ts';
 import type {RunDatabase} from './run-log.ts';
 
-const provider={id:'tabby.eth',service:'English captions'};
+export const provider={id:'tabby.eth',service:'English captions'};
 
 async function walletBalance() {
   if(await client.getChainId()!==sepolia.id)throw Error('Wrong network');
@@ -27,6 +27,16 @@ export async function agentStateResponse(request:Request,lookup=resolveProvider,
     checkedAt:Date.now()});
 }
 
+export function invoiceReader(request:Request,localInvoice:(request:Request)=>Response):typeof fetch {
+  const origin=new URL(request.url).origin;
+  return async (target,init)=>{
+    const url=new URL(target instanceof Request?target.url:String(target));
+    // Use the local handler for our own resolved URL. External HTTPS sellers use fetch.
+    if(url.origin===origin && url.pathname==='/invoice')return localInvoice(new Request(url));
+    return fetch(target,init);
+  };
+}
+
 type Context={waitUntil:(work:Promise<void>)=>void};
 export async function previewResponse(request:Request,env:Bindings & {TABBY_RUNS?:RunDatabase},
   ctx:Context|undefined,localInvoice:(request:Request)=>Response,runPreview=preview) {
@@ -41,13 +51,7 @@ export async function previewResponse(request:Request,env:Bindings & {TABBY_RUNS
   const rate=await env.PROPOSAL_LIMIT.limit({key:request.headers.get('CF-Connecting-IP')??'unknown'});
   if(!rate.success)return reply({error:'Please try again in one minute.'},429);
 
-  const origin=new URL(request.url).origin;
-  const readBill:typeof fetch=async (target,init)=>{
-    const url=new URL(target instanceof Request?target.url:String(target));
-    // Use the local handler for our own resolved URL. External HTTPS sellers use fetch.
-    if(url.origin===origin && url.pathname==='/invoice')return localInvoice(new Request(url));
-    return fetch(target,init);
-  };
+  const readBill=invoiceReader(request,localInvoice);
   const encoder=new TextEncoder();
   let connected=true;
   const stream=new ReadableStream({
