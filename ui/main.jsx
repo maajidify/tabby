@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makeJob } from './job.ts';
+import {preview} from './flow.ts';
+import {Evidence} from './Evidence.jsx';
 import './style.css';
 
 function JobForm() {
@@ -8,8 +10,22 @@ function JobForm() {
   const [amount, setAmount] = useState('25');
   const [name, setName] = useState('tabby.eth');
   const [message, setMessage] = useState('');
+  const [steps, setSteps] = useState([]);
+  const [busy, setBusy] = useState(false);
   let job, validation;
   try { job = makeJob(task, amount, name); } catch (error) { validation = error.message; }
+
+  async function run(event) {
+    event.preventDefault();
+    if (busy) return;
+    setMessage('');
+    setSteps([]);
+    if (!job) { setMessage(validation); return; }
+    setBusy(true);
+    try {
+      await preview(job, step => setSteps(previous => [...previous.filter(s => s.label !== step.label),step]));
+    } finally { setBusy(false); }
+  }
 
   function download(event) {
     event.preventDefault();
@@ -30,7 +46,8 @@ function JobForm() {
     <main>
       <h1>New captioning job<span>.</span></h1>
       <div className="layout">
-        <form onSubmit={download} onChange={() => setMessage('')}>
+        <form onSubmit={run} onChange={() => { setMessage(''); setSteps([]); }}>
+          <fieldset disabled={busy}>
           <label htmlFor="task">Captioning task</label>
           <textarea id="task" required rows="3" value={task} onChange={e => setTask(e.target.value)} />
           <div className="pair"><div>
@@ -40,7 +57,9 @@ function JobForm() {
             <label htmlFor="provider">Provider ENS name</label>
             <input id="provider" required spellCheck="false" autoCapitalize="none" value={name} onChange={e => setName(e.target.value)} />
           </div></div>
-          <button type="submit">Download job file <span aria-hidden="true">↓</span></button>
+          <div className="actions"><button type="submit">{busy ? 'Checking…' : 'Run live preview'}</button>
+            <button type="button" className="secondary" onClick={download}>Download job file ↓</button></div>
+          </fieldset>
           <p className="feedback" role="status">{message}</p>
         </form>
         <aside aria-labelledby="preview"><div className="paper">
@@ -51,6 +70,11 @@ function JobForm() {
           <div className="limit"><span>Spending limit</span><strong>{amount.trim() || '—'} <small>USDC</small></strong></div>
         </div></aside>
       </div>
+      {steps.length > 0 && <section className="flow" aria-live="polite"><h2>Live run</h2>
+        <ol>{steps.map(step => <li key={step.label} data-status={step.status}>
+          <strong>{step.label}</strong><span>{step.detail}</span>
+        </li>)}</ol></section>}
+      <Evidence/>
     </main>
   </>;
 }

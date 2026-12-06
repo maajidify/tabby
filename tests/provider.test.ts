@@ -28,5 +28,5 @@ test('endpoint rejects expired IDs, alternate terms and unsupported methods', as
   assert.equal(get('/unknown').status,404);
   assert.equal(provider.fetch(new Request(origin+'/invoice',{method:'POST'})).status,405);
   assert.equal(await provider.fetch(new Request(origin+'/invoice',{method:'HEAD'})).text(),'');
-  assert.equal((await get('/').json()).invoice,origin+'/invoice');
+  assert.equal((await get('/invoice')).headers.get('cache-control'),'no-store');
 });

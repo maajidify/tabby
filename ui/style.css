@@ -234,3 +234,19 @@ dd {
     padding:20px 17px 29px;
   }
 }
+fieldset { border:0; padding:0; margin:0; min-width:0 }
+.actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.secondary { background:transparent; color:#284e3b; border:1px solid #96a595 }
+.secondary:hover { background:#e2e8dc }
+button:disabled { opacity:.65; cursor:wait }
+.flow,.evidence { margin-top:38px; padding-top:24px; border-top:1px solid #bac3b6 }
+.flow ol,.evidence ul { list-style:none; margin:14px 0 0; padding:0 }
+.flow li { display:grid; grid-template-columns:minmax(120px,1fr) 3fr; gap:16px; padding:14px 0; border-bottom:1px solid #d7dfd4 }
+.flow li span { white-space:pre-line; overflow-wrap:anywhere }
+.flow li[data-status="fail"] { color:#883326 }
+.evidence p { color:#465448 }
+.evidence ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px }
+.evidence a { display:grid; padding:14px; border:1px solid #bac3b6; border-radius:7px; color:#254d3b; text-decoration:none }
+.evidence a:hover,.evidence a:focus-visible { background:#e4ebdf; text-decoration:underline }
+.evidence a span { font-size:13px }
+@media(max-width:520px){.flow li {grid-template-columns:1fr;gap:3px}}

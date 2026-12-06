@@ -101,21 +101,25 @@ Invoice `inv-caption-1796536531-303db667-eb5f-4ece-9f55-438789d690dd` settled in
 
 The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.000001522133106528 Sepolia ETH against the approved 0.0000022 ETH ceiling. The purchase ledger marks the invoice paid and returns the same receipt on replay.
 
-## Step 6 job form
+## Live demo
 
-From `ui/`, run `npm ci` and `npm run dev`. Open the local URL printed by Vite, enter the captioning task, maximum test USDC spend and provider ENS name, then select **Download job file**. The React form converts the budget to six-decimal base units and normalizes the name with `@adraffy/ens-normalize`. From the repository root, preview the downloaded job with `npm run step5 -- --job /path/to/job.json --preview`. ENS discovery takes place in that CLI step.
+1. Open [Tabby on Sepolia](https://tabby.golnk.in/). Leave the provider as `tabby.eth` and the budget at 25 USDC. Select **Run live preview**.
+2. Follow **Live run**. The browser reads the endpoint and Sepolia payee through ENS at one block, fetches a fresh invoice over HTTPS and applies the same TypeScript policy as the purchase CLI. A matching 25 USDC quote is eligible for owner review.
+3. Change **Maximum spend** to 5 and run again to see the budget refusal. Public previews use read-only RPC and leave the invoice unpaid. The Fireworks proposal and owner signature for the previously settled job are documented above.
+4. Open **Previous Sepolia transactions** to inspect the Uniswap swap, the allowed USDC transfer, the rejected WETH transfer and the settled 25 USDC invoice. **Download job file** exports the inputs for the CLI.
 
-## Public demo invoice provider
+### Worker routes and deployment
 
-Cloudflare Worker `tabby-demo-invoice` serves [the provider](https://tabby.golnk.in/) and [its invoice endpoint](https://tabby.golnk.in/invoice). Cloudflare reports the custom domain enabled. The provider requires no secrets, database, model calls or RPC access. Opening the endpoint issues a demo quote. The buyer still has to validate it and obtain the owner’s authorization to pay.
+The existing `tabby-demo-invoice` Worker serves the Vite build at `/` and hashed static files under `/assets/`. Its invoice handler serves [GET /invoice](https://tabby.golnk.in/invoice), with the original 30-minute quote, `GET /invoice?jobId=<returned jobId>` replay, HEAD support and JSON error responses. The application uses Workers Static Assets with no SPA fallback. Publish only `ui/dist` as static assets. [Cloudflare routing](https://developers.cloudflare.com/workers/static-assets/)
 
-`GET /invoice` issues a 25 test USDC captioning invoice on Sepolia, valid for 30 minutes. To retrieve that same invoice, use `GET /invoice?jobId=<returned jobId>` before it expires. A fresh call to the bare endpoint starts a new job. The purchase CLI retrieves the same job from the endpoint published by the provider in ENS. Local tests checked the quote against Tabby’s purchase policy and confirmed an 8-digit base-unit amount of `25000000` exceeds a 5 USDC job budget.
+To reproduce the deployment from the repository root with Node 22.18+ and your existing authenticated Wrangler CLI:
 
-### Reproduce the deployment
+```sh
+npm install
+npm --prefix ui ci
+npm --prefix ui run build
+node --test tests/*.test.ts ui/job.test.ts
+wrangler deploy provider/worker.mjs --name tabby-demo-invoice --compatibility-date 2026-12-01 --assets ./ui/dist --keep-vars
+```
 
-1. In Cloudflare **Workers & Pages**, create a Worker named `tabby-demo-invoice` from the Hello World starter, or open the existing Worker for an update.
-2. Choose **Edit code**, replace the entry module with the contents of [provider/worker.mjs](provider/worker.mjs), and choose **Deploy**. Leave bindings and environment variables empty.
-3. Open **Settings → Domains & Routes → Add → Custom Domain**, enter `tabby.golnk.in` and confirm. Cloudflare provisions HTTPS and manages DNS. In the `golnk.in` zone the resulting record is **AAAA**, name **tabby**, IPv6 **100::**, **Proxied**, TTL **Auto**. The custom domain and record already exist for this deployment.
-4. Open the invoice endpoint above. Run `node tests/provider.test.ts` from the repository root for local contract tests.
-
-The service uses features included in the Workers Free plan. [Custom Domain setup](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) · [Free plan limits](https://developers.cloudflare.com/workers/platform/pricing/)
+Use the Cloudflare account that owns the existing Worker and custom domain. Open the live demo, then check that `curl -fsS https://tabby.golnk.in/invoice` returns JSON with `providerId` equal to `tabby.eth`, `chainId` equal to `11155111` and `amount` equal to `"25000000"`. The browser uses the public Sepolia RPC and needs no wallet or API key.

@@ -21,11 +21,7 @@ export default {
     }
 
     if (request.method !== 'GET' && request.method !== 'HEAD') return json({error:'Use GET or HEAD'}, 405);
-    if (url.pathname === '/') return json({
-      service: 'Tabby demo captioning provider', network: 'Ethereum Sepolia',
-      invoice: new URL('/invoice', url).href, price: '25 test USDC',
-      usage: 'GET /invoice for a quote. GET /invoice?jobId=<returned jobId> to retrieve it again.'
-    });
+    // Cloudflare serves files from ui/dist first, including index.html at /.
     if (url.pathname !== '/invoice') return json({error:'Unknown endpoint'}, 404);
     if ([...url.searchParams.keys()].some(k => k !== 'jobId') || url.searchParams.getAll('jobId').length > 1) {
       return json({error:'Only one optional jobId is supported'}, 400);
