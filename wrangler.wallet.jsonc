@@ -1,0 +1,15 @@
+{
+  "name": "tabby-payment-preview",
+  "main": "provider/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "ui/dist",
+    "run_worker_first": ["/invoice", "/api/*"],
+    "not_found_handling": "none"
+  },
+  "services": [{"binding":"MODEL","service":"tabby-demo-invoice"}],
+  "d1_databases": [{"binding":"PAYMENTS","database_name":"tabby-payments-sepolia","database_id":"3e7feff1-1010-461a-9ffd-0ddceee82c94"}],
+  "ratelimits": [{"name":"PROPOSAL_LIMIT","namespace_id":"1255507","simple":{"limit":5,"period":60}}],
+  "vars": {"PAYMENT_STOP_AT":"1796562000"}
+}

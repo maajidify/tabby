@@ -110,6 +110,34 @@ The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.00000152
 
 Badge artwork comes from the ENS brand page, the Uniswap protocol brand kit and Bloxchain’s own product mark. [ENS brand](https://ens.domains/brand) · [Uniswap brand assets](https://github.com/Uniswap/brand-assets/tree/main/Uniswap%20Brand%20Assets) · [Bloxchain product mark](https://bloxchain.app/favicon.svg)
 
+### Owner-wallet rehearsal
+
+The wallet rehearsal uses its own Worker and the Sepolia governed Account. Its signing window ends December 6 at 6:30 p.m. IST. [Open the wallet rehearsal](https://tabby-payment-preview.abdulmaajid7002.workers.dev/)
+
+1. Read the Account balance. Pre-fund any shortfall in Circle Sepolia USDC. The funding quote in chat is read-only.
+2. Connect an injected wallet, switch to Sepolia, and select the key that matches the Account’s current `owner()`. Other visitors can use discovery, quote checks and the historical trace.
+3. Send a caption task and spending limit. **Approve payment** opens the wallet’s Bloxchain typed-data request for the exact transfer. Review the amount, full recipient, governed Account and expiry. The broadcaster funds the outer transaction with up to 1,900,000 gas at 1,150,000 wei per gas.
+4. Keep the conversation open or refresh the same tab. Follow the submitted hash to the receipt. The chat verifies the canonical block and the USDC transfer from the governed Account to the invoice payee. An owner signature alone leaves the invoice unpaid.
+
+The Worker records a server-issued model decision, immutable invoice terms, authorization digest and one reserved transaction hash per invoice in D1. The relay independently rediscovers `tabby.eth`, checks policy, replays the original invoice, verifies the owner and nonce, simulates the transfer and journals the signed envelope before submitting. Retry uses the original hash. Keep relay state across restarts.
+
+**Relay host setup.** Use one always-on host for the registered Sepolia broadcaster. Keep its key in an owner-readable file outside the checkout. Use a separate random 32-byte hex token for the polling endpoint. Put only the SHA-256 hex digest of the token’s 64 ASCII characters (excluding a trailing newline) in the Worker’s `RELAY_TOKEN_SHA256` binding. The Worker and the frontend require no signing key.
+
+```sh
+install -d -m 700 ~/.config/tabby-relay ~/.local/state/tabby-relay
+# Provision broadcaster.key securely from the registered broadcaster's keystore.
+# Provision relay.token from the operator's secret store. For a new installation:
+# (umask 077 && openssl rand -hex 32 > ~/.config/tabby-relay/relay.token)
+chmod 600 ~/.config/tabby-relay/broadcaster.key ~/.config/tabby-relay/relay.token
+TABBY_URL=https://tabby-payment-preview.abdulmaajid7002.workers.dev \
+BROADCASTER_KEY_FILE=~/.config/tabby-relay/broadcaster.key \
+RELAY_TOKEN_FILE=~/.config/tabby-relay/relay.token \
+RELAY_STATE_DIR=~/.local/state/tabby-relay \
+STOP_AT=2026-12-06T18:30:00+05:30 node scripts/relay.ts
+```
+
+Use a Sepolia RPC that supports `eth_simulateV1`. Set `RPC_URL` on the relay if using a private RPC. To reproduce the preview, apply `provider/payments.sql` to the bound D1 database, configure the verifier, build `ui/dist`, and deploy with `wrangler.wallet.jsonc`. The preview obtains model decisions through a service binding to the existing Worker. The normal invoice endpoint remains available at [tabby.golnk.in/invoice](https://tabby.golnk.in/invoice).
+
 ### Worker routes and deployment
 
 The existing `tabby-demo-invoice` Worker serves the Vite build at `/` and hashed static files under `/assets/`. Its invoice handler serves [GET /invoice](https://tabby.golnk.in/invoice), with the original 30-minute quote, `GET /invoice?jobId=<returned jobId>` replay, HEAD support and JSON error responses. The application uses Workers Static Assets with no SPA fallback. Publish only `ui/dist` as static assets. [Cloudflare routing](https://developers.cloudflare.com/workers/static-assets/)

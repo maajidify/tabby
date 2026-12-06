@@ -2,7 +2,7 @@ import React,{useId,useState} from 'react';
 import ens from './marks/ens.svg';
 import uniswap from './marks/uniswap.svg';
 import blox from './marks/bloxchain.svg';
-import {account} from '../chain/uniswap.ts';
+import {account,quoter} from '../chain/uniswap.ts';
 import {explorer,hashes} from './receipts.ts';
 
 const marks={ENS:ens,Uniswap:uniswap,Bloxchain:blox};
@@ -32,6 +32,8 @@ export function ChatStep({step,recorded}) {
     integration=[partner,text,explorer(hash)];
   } else if(label==='ENS discovery'||label==='Purchase checks'){
     integration=['ENS','Tabby checks the invoice against the endpoint and payee published by tabby.eth.','https://sepolia.app.ens.domains/tabby.eth'];
+  } else if(label==='Funding quote'){
+    integration=['Uniswap','Read-only exact-output quote for the Account’s USDC shortfall.','https://sepolia.etherscan.io/address/'+quoter];
   } else if(label==='Account balance' && step.link){
     integration=['Bloxchain','Tabby reads the USDC balance held by this governed Account.','https://sepolia.etherscan.io/address/'+account];
   }

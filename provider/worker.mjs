@@ -1,3 +1,4 @@
+import {paymentRoute} from './payments.mjs';
 import {proposalResponse} from './proposal.ts';
 
 // The public invoice includes only Sepolia demo terms. Amounts are USDC base units.
@@ -10,6 +11,7 @@ const jobPattern = /^caption-([1-9][0-9]{9})-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3
 export default {
   fetch(request, env = {}) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/payment/')) return paymentRoute(request,env).catch(()=>Response.json({error:'Payment store unavailable'},{status:503}));
     if (url.pathname === '/api/proposal') return proposalResponse(request,env);
     function json(value, status = 200) {
       return new Response(request.method === 'HEAD' ? null : JSON.stringify(value), {

@@ -13,7 +13,7 @@ async function run(budget:string, quote:object, balance=25000000n) {
   await preview({...input,budget},s=>steps.push(s),lookup,async url=>{
     assert.equal(url,endpoint);
     return Response.json(quote);
-  },propose,async()=>balance);
+  },propose,async()=>balance,async()=>'fixture funding quote');
   return steps;
 }
 test('a matching fresh quote is eligible, and lower budget or changed payee is refused',async()=>{

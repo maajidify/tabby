@@ -1,5 +1,5 @@
 import type {Job, Invoice} from './purchase.ts';
-import {usdc} from '../chain/uniswap.ts';
+import {usdc} from '../chain/deployment.ts';
 
 const validId = (v: unknown) => typeof v==='string' && /^[\w.-]{1,96}$/.test(v);
 const units = (s: unknown) => typeof s==='string' && /^[1-9][0-9]{0,77}$/.test(s) && BigInt(s)<2n**256n;
