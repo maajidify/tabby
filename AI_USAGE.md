@@ -56,7 +56,7 @@
 | `LICENSE`, `AI_USAGE.md` | Added GitHub’s standard MIT text and the 2026 Tabby contributors copyright notice. | Selected the MIT license for the project. |
 | `DESIGN.md`, `TECHSTACK.md`, `ETHGLOBAL_RULES.md`, `AI_USAGE.md` | Documented the shipped chat, operator permissions, partner clients and Worker configuration. Updated the evidence status. | Requested documentation for judges and builders. |
 | `README.md`, `AI_USAGE.md` | Added the approved logo, a live demo walkthrough, installation commands, partner code links and a Sepolia evidence guide. Verified the swap, WETH cap and allowance reset against the receipts. | Asked for a judge-ready README explaining the Uniswap integration and selected the MIT license. |
-| `README.md`, `docs/images/tabby-cover.webp`, `docs/images/transaction-history.webp`, `AI_USAGE.md` | Used the built-in image generator for the cover, using the approved cat mark as a reference. Captured the public dashboard’s transaction history in a browser. Added partner marks, receipt links, and a diagram of the signed payment. | Provided the Astryx README as a reference for structure, branding, and illustrations. |
+| `README.md`, `docs/images/tabby-cover.webp`, `docs/images/transaction-history.webp`, `AI_USAGE.md` | Used the built-in image generator for the cover, using the approved cat mark as a reference. Captured the public dashboard’s transaction history in a browser. Added partner marks, receipt links, and a diagram of the signed payment. Adjusted the heading images to preserve GitHub section links. | Provided the Astryx README as a reference for structure, branding, and illustrations. |
 
 ### Tabby logo prompt
 

@@ -2,7 +2,7 @@
 
 <img src="docs/images/tabby-cover.webp" width="100%" alt="Tabby the cat checks a curling paper invoice beside an open wallet.">
 
-# <img src="ui/public/tabby-logo.png" width="36" height="36" alt=""> Tabby
+# <img src="ui/public/tabby-logo.png" width="36" height="36" hspace="4" alt="">Tabby
 
 **An AI purchasing agent that checks the bill before you sign.**
 
@@ -28,15 +28,15 @@ New chat requests end with a decision. Choose **Check the earlier payment** to v
 
 ## Partner integrations
 
-### <img src="ui/marks/ens.svg" height="24" alt=""> ENS finds the seller
+### <img src="ui/marks/ens.svg" height="24" hspace="4" alt="">ENS finds the seller
 
 Tabby resolves `tabby.eth` for each purchase. It reads the invoice URL and payment address at the same Sepolia block. If the bill names a different payee, Tabby stops. [Discovery code](chain/discovery.ts#L14-L54) · [Published records](https://sepolia.etherscan.io/tx/0x20df42b143038db09dd660b9f0a2c87404007b9b09314fdb900da1f7940ec88e)
 
-### <img src="ui/marks/uniswap.svg" height="24" alt=""> Uniswap funds the shortfall
+### <img src="ui/marks/uniswap.svg" height="24" hspace="4" alt="">Uniswap funds the shortfall
 
 The wallet held **19.99 test USDC** against a **25 test USDC** bill. Uniswap v3’s QuoterV2 compared prices. SwapRouter02 bought exactly **5.01 USDC** within the owner’s WETH limit. The wallet then cleared the router’s allowance. [Quote selection](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/scripts/step3-swap.ts#L47-L64) · [WETH limit and swap code](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/chain/uniswap.ts#L18-L30) · [Swap receipt](https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f) · [Uniswap Foundation feedback](FEEDBACK.md#uniswap-foundation)
 
-### <img src="ui/marks/bloxchain.svg" height="24" alt=""> Bloxchain enforces the wallet rules
+### <img src="ui/marks/bloxchain.svg" height="24" hspace="4" alt="">Bloxchain enforces the wallet rules
 
 The owner signed the exact USDC payment. A separate broadcaster submitted it through the ParticleCS Bloxchain Account. The Account allowed the USDC transfer and blocked a separate WETH transfer. [Authorization and receipt checks](chain/payment.ts#L33-L70) · [Allowed USDC](https://sepolia.etherscan.io/tx/0x5cdadd186be4d4ad446968234f80fbd29faca58f271741c9328f841f26bf645b) · [Rejected WETH](https://sepolia.etherscan.io/tx/0xab2bd4299f49bd18490080db12ca33f4835762f43696b76ef44948fc06ffa58d)
 
