@@ -1,6 +1,6 @@
 import {basicAccountAbi} from '@bloxchain/sdk/abi';
 import {buildMetaTxTypedData} from '@bloxchain/sdk';
-import {createPublicClient, decodeFunctionData, encodeFunctionData, erc20Abi, http, keccak256,
+import {createPublicClient, decodeFunctionData, erc20Abi, http, keccak256,
   parseEventLogs, parseTransaction, recoverTransactionAddress, verifyTypedData} from 'viem';
 import type {Hex,Address} from 'viem';
 import {sepolia} from 'viem/chains';
@@ -9,12 +9,12 @@ import {resolveProvider} from './discovery.ts';
 import {policy,Purchases} from '../agent/purchase.ts';
 import type {Job,Invoice} from '../agent/purchase.ts';
 
-const owner='0xcdb08382062ebae1678ac1a5962ee6386e9cd789';
 const relay='0x04eb2f9a9cddb66ca0c2767609b6f7d84757301f';
 const same=(a:string,b:string)=>a.toLowerCase()===b.toLowerCase();
-export const paymentData=(i:Invoice)=>encodeFunctionData({abi:erc20Abi,functionName:'transfer',args:[i.payee as Address,BigInt(i.amount)]});
+import {paymentData,readOwner} from './payment.ts';
+export {paymentData} from './payment.ts';
 
-export async function settle(book: Purchases,job: Job,i: Invoice,rpcURL: string,raw?: Hex, transport=http(rpcURL)) {
+export async function settle(book: Purchases,job: Job,i: Invoice,rpcURL: string,raw?: Hex, transport=http(rpcURL),onBroadcast?:(hash:Hex)=>Promise<void>,stopAt=Infinity,beforeSend?:(hash:Hex)=>Promise<void>) {
   const state=book.existing(job,i);
   if(!state)throw Error('Reserve the purchase first');
   if(state.status==='paid'||state.status==='failed')return state;
@@ -45,7 +45,7 @@ export async function settle(book: Purchases,job: Job,i: Invoice,rpcURL: string,
   const action=decodeFunctionData({abi:basicAccountAbi,data:tx.data});
   if(action.functionName!=='requestAndApproveExecution')throw Error('Only the governed payment handler is allowed');
   const meta=action.args[0],p=meta.txRecord.params,m=meta.params,pay=meta.txRecord.payment,data=paymentData(i);
-  const block=await client.getBlock();
+  const [block,owner]=await Promise.all([client.getBlock(),readOwner(client)]);
   if(!same(p.target,usdc)||!same(p.requester,owner)||p.value!==0n||p.executionSelector!==data.slice(0,10)||
      p.executionParams!=='0x'+data.slice(10)||meta.data!==data||meta.txRecord.txId!==0n||
      pay.nativeTokenAmount!==0n||pay.erc20TokenAmount!==0n||!same(m.signer,owner)||m.chainId!==11155111n||
@@ -69,9 +69,12 @@ export async function settle(book: Purchases,job: Job,i: Invoice,rpcURL: string,
     throw Error('ENS endpoint or payee changed before broadcast');
   }
   const expired=policy(job,i);if(expired)throw Error(expired);
+  await beforeSend?.(hash);
+  if(Date.now()>=stopAt||m.deadline<=BigInt(Math.floor(Date.now()/1000)))throw Error('Broadcast window closed');
   if(state.status==='awaiting_owner')book.submit(job,i,hash);
   // Saving the hash before transmission permits recovery after timeout using the identical signed bytes.
   if(await client.sendRawTransaction({serializedTransaction:raw})!==hash)throw Error('Unexpected broadcast hash');
+  await onBroadcast?.(hash);
   await client.waitForTransactionReceipt({hash,timeout:90000});
   return reconcile();
 }
