@@ -77,32 +77,29 @@ The registrar collected 0.613701 ENS MockUSDC and the remaining allowance was ze
 
 ## Step 5 purchasing agent
 
-The owner supplies the task, provider identity, expected payee and job budget. The provider supplies a separate invoice. The [Fireworks proposal](agent/fireworks.ts) selects or declines the fixed captioning provider and gives one reason. The [TypeScript policy](agent/purchase.ts) checks the job, invoice, Sepolia chain, USDC, payee, expiry and integer amount, then reserves one purchase per job in SQLite. The Step 4 records above provide the verified values for this file-based CLI.
+The owner supplies the task, budget and provider ENS name. The CLI resolves the invoice endpoint and Sepolia payment address at the same block, fetches the invoice over HTTPS and checks the payee before calling Fireworks. The TypeScript policy checks the job, provider, chain, token, amount, budget and expiry. [Discovery](chain/discovery.ts) · [Purchase policy](agent/purchase.ts)
 
-With Node 22.18+ and dependencies installed, save these inputs as `job.json` and `invoice.json` in your working directory. The owner's address serves as the demo payee. Set `expires` to a future Unix timestamp in seconds before the first run. Keep the original invoice when replaying a job.
-
-```json
-{"id":"caption-job-1","task":"Caption a 30-second product demo in English.","budget":"5000000","provider":{"id":"caption-demo","service":"English captions for short product videos.","payee":"0xcdb08382062ebae1678ac1a5962ee6386e9cd789"}}
-```
+With Node 22.18+ and dependencies installed, set `RPC_URL` to a Sepolia RPC. Save this as `job.json` and preview a 25 test USDC captioning job.
 
 ```json
-{"id":"invoice-1","jobId":"caption-job-1","providerId":"caption-demo","chainId":11155111,"token":"0x1c7d4b196cb0c7b01d743fbc6116a902379c7238","payee":"0xcdb08382062ebae1678ac1a5962ee6386e9cd789","amount":"3000000","expires":0}
+{"task":"Caption a 30-second product demo in English.","budget":"25000000","provider":{"id":"tabby.eth","service":"English captions"}}
 ```
 
 ```sh
-npm run step5 -- --job job.json --invoice invoice.json
-node --test tests/step5.test.ts
+npm run step5 -- --job job.json --preview
 ```
 
-Set `FIREWORKS_API_KEY` in the server's local `.env`. An accepted proposal returns `awaiting_owner` and the exact transfer terms. The live Fireworks run used GLM-5.3 Flash through Nexus `auto` and Fireworks reported $0.00004014 for that proposal. A separate 8 USDC invoice was refused against a 5 USDC budget.
+Preview reads ENS, fetches a quote and prints the job ID, invoice ID, payment terms and expiry. Add the returned `jobId` as the top-level `id` in the job file to use that same quote on every subsequent invocation. Set `FIREWORKS_API_KEY` for the proposal and run `npm run step5 -- --job job.json`. An accepted proposal returns `awaiting_owner` and reserves the invoice. The earlier live proposal used GLM-5.3 Flash through Fireworks Nexus and cost $0.00004014. A separate 8 USDC invoice was refused against a 5 USDC budget.
 
-For settlement, the owner signs the matching Bloxchain meta-transaction with a deadline within the invoice validity period. The broadcaster signs the Sepolia transaction for `requestAndApproveExecution`. Pass its serialized hex in a local file using `--signed FILE` on the same command with `RPC_URL` configured. The [settlement client](chain/settle.ts) validates both authorizations, simulates the exact transfer, records its hash, and broadcasts the signed bytes. Use `--reconcile` to check a pending receipt after restarting, or supply the identical signed bytes again after a transmission failure. A paid job returns its saved receipt. The Step 5 demo verified proposal and refusal live, and verified receipt replay with a local fixture.
+For settlement, the owner signs the exact Bloxchain payment with a deadline within the invoice validity period. The broadcaster signs a Sepolia transaction calling `requestAndApproveExecution`. Supply its serialized hex with `--signed FILE` and the same job and database. The CLI rediscovers the provider, fetches the bound invoice, validates both signatures, simulates the USDC transfer and rechecks ENS immediately before broadcast. A changed payee or endpoint stops settlement. [Settlement client](chain/settle.ts)
+
+Use `--reconcile` with the original job to check the receipt after a restart, including after quote expiry. Older database entries without stored terms require their original job and `--invoice FILE` for read-only reconciliation. Run `node --test tests/*.test.ts` for the discovery, invoice and settlement tests.
 
 ## Public demo invoice provider
 
 Cloudflare Worker `tabby-demo-invoice` serves [the provider](https://tabby.golnk.in/) and [its invoice endpoint](https://tabby.golnk.in/invoice). Cloudflare reports the custom domain enabled. The provider requires no secrets, database, model calls or RPC access. Opening the endpoint issues a demo quote. The buyer still has to validate it and obtain the owner’s authorization to pay.
 
-`GET /invoice` issues a 25 test USDC captioning invoice on Sepolia, valid for 30 minutes. To retrieve that same invoice, use `GET /invoice?jobId=<returned jobId>` before it expires. A fresh call to the bare endpoint starts a new job. For Step 5, use the same job ID, provider ID `tabby.eth`, and the independently verified payee in the owner job. The demo payee is `0xcdb08382062ebae1678ac1a5962ee6386e9cd789`. The file-based purchase CLI takes the expected payee from the job configuration. Local tests checked the quote against Tabby’s purchase policy and confirmed an 8-digit base-unit amount of `25000000` exceeds a 5 USDC job budget.
+`GET /invoice` issues a 25 test USDC captioning invoice on Sepolia, valid for 30 minutes. To retrieve that same invoice, use `GET /invoice?jobId=<returned jobId>` before it expires. A fresh call to the bare endpoint starts a new job. The purchase CLI retrieves the same job from the endpoint published by the provider in ENS. Local tests checked the quote against Tabby’s purchase policy and confirmed an 8-digit base-unit amount of `25000000` exceeds a 5 USDC job budget.
 
 ### Reproduce the deployment
 

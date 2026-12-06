@@ -4,7 +4,7 @@ import {checkProposal} from './fireworks.ts';
 import type {Candidate, Decision} from './fireworks.ts';
 import {usdc} from '../chain/uniswap.ts';
 
-export type Job = {id: string; task: string; budget: string; provider: Candidate & {payee: string}};
+export type Job = {id: string; task: string; budget: string; provider: Candidate & {payee: string; endpoint?:string}};
 export type Invoice = {id: string; jobId: string; providerId: string; chainId: number;
   token: string; payee: string; amount: string; expires: number};
 export type Receipt = {hash: string; block: string; amount: string; jobId: string; invoiceId: string; payee: string};
@@ -14,7 +14,7 @@ const validId = (v: unknown) => typeof v==='string' && /^[\w.-]{1,96}$/.test(v);
 const units = (s: unknown) => typeof s==='string' && /^[1-9][0-9]{0,77}$/.test(s) && BigInt(s)<2n**256n;
 const address = (s: unknown) => typeof s==='string' && /^0x[0-9a-f]{40}$/i.test(s) && !/^0x0{40}$/i.test(s);
 
-// The job and its provider mapping come from trusted owner configuration, separately from the provider invoice.
+// Discovery supplies the expected payee independently of the provider invoice.
 export function policy(job: Job, invoice: Invoice, now = Date.now()): string | undefined {
   if (!validId(job.id) || !validId(job.provider.id) || !validId(invoice.id) || invoice.jobId!==job.id ||
       invoice.providerId!==job.provider.id) return 'Invoice identity mismatch';
@@ -34,10 +34,20 @@ export class Purchases {
         job TEXT PRIMARY KEY, provider TEXT NOT NULL, invoice TEXT NOT NULL, binding TEXT NOT NULL,
         hash TEXT UNIQUE, state TEXT NOT NULL, UNIQUE(provider,invoice)
       ) STRICT;`);
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const columns=this.db.prepare('PRAGMA table_info(purchases)').all();
+      if (!columns.some(c=>c.name==='terms')) this.db.exec('ALTER TABLE purchases ADD COLUMN terms TEXT');
+      this.db.exec('COMMIT');
+    } catch (e) { this.db.exec('ROLLBACK'); throw e; }
+  }
+  snapshot(id: string): {job:Job; invoice:Invoice} | undefined {
+    const row=this.db.prepare('SELECT terms FROM purchases WHERE job=?').get(id);
+    return row?.terms ? JSON.parse(String(row.terms)) : undefined;
   }
   private binding(job: Job,i: Invoice) {
     return createHash('sha256').update(JSON.stringify([job.id,job.task,job.budget,job.provider.id,job.provider.service,
-      job.provider.payee.toLowerCase(),i.id,i.jobId,i.providerId,i.chainId,i.token.toLowerCase(),i.payee.toLowerCase(),i.amount,i.expires])).digest('hex');
+      job.provider.payee.toLowerCase(),i.id,i.jobId,i.providerId,i.chainId,i.token.toLowerCase(),i.payee.toLowerCase(),i.amount,i.expires,...(job.provider.endpoint ? [job.provider.endpoint] : [])])).digest('hex');
   }
   existing(job: Job,i: Invoice): State|undefined {
     const row=this.db.prepare('SELECT binding,state FROM purchases WHERE job=? OR (provider=? AND invoice=?)')
@@ -59,8 +69,8 @@ export class Purchases {
     if(after) return {status:'refused' as const,reason:after};
     // A job authorizes one invoice. Its unique row reserves that amount across processes and restarts.
     const state:State={status:'awaiting_owner',reason:p.reason,servedModel:decision.servedModel};
-    this.db.prepare('INSERT OR IGNORE INTO purchases(job,provider,invoice,binding,state) VALUES(?,?,?,?,?)')
-      .run(job.id,i.providerId,i.id,this.binding(job,i),JSON.stringify(state));
+    this.db.prepare('INSERT OR IGNORE INTO purchases(job,provider,invoice,binding,state,terms) VALUES(?,?,?,?,?,?)')
+      .run(job.id,i.providerId,i.id,this.binding(job,i),JSON.stringify(state),JSON.stringify({job,invoice:i}));
     return this.existing(job,i)!;
   }
   submit(job: Job,i: Invoice,hash: string) {

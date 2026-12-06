@@ -5,6 +5,7 @@ import {createPublicClient, decodeFunctionData, encodeFunctionData, erc20Abi, ht
 import type {Hex,Address} from 'viem';
 import {sepolia} from 'viem/chains';
 import {account,usdc} from './uniswap.ts';
+import {resolveProvider} from './discovery.ts';
 import {policy,Purchases} from '../agent/purchase.ts';
 import type {Job,Invoice} from '../agent/purchase.ts';
 
@@ -63,6 +64,10 @@ export async function settle(book: Purchases,job: Job,i: Invoice,rpcURL: string,
   const result=simulation.calls[0];
   const moves=parseEventLogs({abi:erc20Abi,eventName:'Transfer',logs:(result.logs??[]).filter(l=>same(l.address,usdc))});
   if(result.status!=='success'||!moves.some(t=>same(t.args.from,account)&&same(t.args.to,i.payee)&&t.args.value===BigInt(i.amount)))throw Error('Simulated USDC settlement failed');
+  const current=await resolveProvider(client,job.provider.id);
+  if(current.endpoint!==job.provider.endpoint || !same(current.payee,i.payee)) {
+    throw Error('ENS endpoint or payee changed before broadcast');
+  }
   const expired=policy(job,i);if(expired)throw Error(expired);
   if(state.status==='awaiting_owner')book.submit(job,i,hash);
   // Saving the hash before transmission permits recovery after timeout using the identical signed bytes.
