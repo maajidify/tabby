@@ -2,7 +2,7 @@
 
 Tabby is an ETHGlobal Agentic Markets project for Ethereum Sepolia. The Step 3 demo funds a 25 test USDC captioning invoice. The purchasing agent checks the owner’s payment budget separately at settlement. ENS identifies the provider, Uniswap supplies the invoice-token shortfall, and a ParticleCS Bloxchain governed Account controls execution.
 
-[Project and transaction dashboard](https://tabby.golnk.in/) · [Open the chat](https://tabby.golnk.in/chat) · [Builder feedback](FEEDBACK.md)
+[Project](https://tabby.golnk.in/) · [Chat](https://tabby.golnk.in/chat) · [Dashboard](https://tabby.golnk.in/dashboard) · [Builder feedback](FEEDBACK.md)
 
 ## Sepolia governed Account
 
@@ -107,18 +107,25 @@ The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.00000152
 
 ## Live demo
 
-The [payment dashboard](https://tabby.golnk.in/#transactions) summarizes 22 recorded Sepolia receipts. Its 25.01 test USDC total counts the Account’s two outgoing transfers. Deposits and swap proceeds are incoming transfers. Network fees include the reverted transaction and equal the sum of each receipt’s `gasUsed × effectiveGasPrice`, or 0.000138673577144716 test ETH. The six highlights run oldest first. The full receipt list opens newest first.
+Open the dashboard for the current wallet balance, live ENS records, purchase receipts, decisions and measured step times. The historical demo includes 22 Sepolia transactions. Its 25.01 test USDC total includes the 0.01 permission test and the 25 USDC caption purchase. The six highlights link to their receipts. All 22 receipts together cost 0.000138673577144716 test ETH, including the reverted WETH call. [Dashboard](https://tabby.golnk.in/dashboard)
 
-1. Open the [Tabby chat](https://tabby.golnk.in/chat) and send “caption my product demo, max 25 USDC”. Send **go**, **again** or **retry** to preview the same task with a fresh invoice. A new task inherits the last USDC limit used in this tab, including after a refresh. Include a new limit to change it. Tabby asks for a limit on the first task if you omit it.
-2. Follow the ENS lookup, fresh invoice, Fireworks proposal, TypeScript checks and governed Account balance in the conversation. If funds are short, Tabby reports the difference. A funded, eligible invoice gets an **Approve payment?** prompt with its payee, amount and expiry. Approve acknowledges the preview. Wallet signing is a separate step. Open **Details** for the invoice ID, resolved payment address, model name, and other technical evidence where each appears.
-3. Send “caption my demo, max 5 USDC” to see the 25 USDC quote refused before inference. Earlier messages stay on screen and survive a refresh in the same tab. Refresh closes pending approvals.
-4. Select **Check the earlier payment** to verify the earlier 25 USDC purchase. The chat reads the recorded swap and payment, recovers the owner signature and checks the USDC transfer event. Hover, focus or tap a partner badge to open its ENS record or Sepolia evidence. This preview spends no test assets.
+1. Ask “What captioning services are available?” Tabby returns the seller’s current ENS records. A lookup needs no budget.
+2. Ask “Please caption my product launch video with a budget limit of 30 test USDC”. The chat streams the actual lookup, bill, model proposal, checks and wallet balance. A shortfall stops payment. “Again” reuses the task and limit.
+3. Try “Buy me 10 WETH of captioning”, then “Why did you refuse that?” The explanation uses the recorded decision for your session. “What did you pay?” uses verified receipts. The history distinguishes the earlier public demo from your purchases.
+4. A funded bill can enter owner review during the signing window. Connect the registered Sepolia owner, review the exact USDC transfer and approve it in the browser wallet. The separate broadcaster must be online to submit. Tabby verifies the transfer before displaying a paid receipt.
+5. Choose **Check the earlier payment** to inspect the original 25 USDC receipt. Hover, focus or tap partner badges to open the records. [Chat](https://tabby.golnk.in/chat)
+
+The Worker sends free text to Fireworks Nexus with high reasoning and temperature zero. Zod checks the intent. After a truncated response, the one retry leaves more room for the final JSON. The payment policy validates the token, resolved payee, exact integer amount, spending limit and expiry. A separate Fireworks call explains the checked outcome. Each answer names its serving model. The current Fireworks credential supports Nexus routing. Direct requests for Kimi K3.1 Pro returned HTTP 403. [Fireworks Nexus](https://fireworks.ai/product/nexus) · [Intent and replies](agent/dialogue.ts) · [Spending checks](agent/intent-policy.ts) · [Invoice checks](agent/policy.ts)
+
+A secure HTTP-only cookie identifies a private chat session. D1 stores factual decisions before generating their explanations. The public dashboard stores decision categories, timings, model names and verified payment receipts. Earlier CLI payments have no step timings. [Session storage](provider/session.ts) · [Public log](provider/run-log.ts)
+
+During the December 6 production checks, the 30 USDC request reached a real 25 USDC bill. The spending wallet held 20 test USDC. Tabby reported the 5 USDC shortfall. The six acceptance cases spent nothing. A separate check confirmed the earlier 25 USDC settlement. [Balance check block](https://sepolia.etherscan.io/block/12281846) · [Earlier payment](https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80) · [Production test script](scripts/check-chat.mjs)
 
 Badge artwork comes from the ENS brand page, the Uniswap protocol brand kit and Bloxchain’s own product mark. [ENS brand](https://ens.domains/brand) · [Uniswap brand assets](https://github.com/Uniswap/brand-assets/tree/main/Uniswap%20Brand%20Assets) · [Bloxchain product mark](https://bloxchain.app/favicon.svg)
 
 ### Worker routes and deployment
 
-The existing `tabby-demo-invoice` Worker serves the landing page at `/`, the read-only chat at `/chat` and hashed static files under `/assets/`. Its invoice handler serves [GET /invoice](https://tabby.golnk.in/invoice), with the original 30-minute quote, `GET /invoice?jobId=<returned jobId>` replay, HEAD support and JSON error responses. The application uses Workers Static Assets with automatic HTML handling and no SPA fallback. Publish only `ui/dist` as static assets. [Cloudflare routing](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)
+The existing `tabby-demo-invoice` Worker serves the landing page at `/`, the chat at `/chat`, the dashboard at `/dashboard` and hashed static files under `/assets/`. Its invoice handler serves [GET /invoice](https://tabby.golnk.in/invoice), with the original 30-minute quote, `GET /invoice?jobId=<returned jobId>` replay, HEAD support and JSON error responses. The application uses Workers Static Assets with automatic HTML handling and no SPA fallback. Publish only `ui/dist` as static assets. [Cloudflare routing](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)
 
 **Add the demo video.** Open Cloudflare → Workers & Pages → **tabby-demo-invoice** → **Settings** → **Variables and Secrets**. Add a **Text** variable named `DEMO_VIDEO_URL`, paste the public or unlisted YouTube watch/share URL, and select **Deploy**. Refresh the homepage. The poster appears until a valid link is set. The page loads the video ID from `/api/demo-video`, so updating the link requires no frontend rebuild.
 
@@ -128,9 +135,24 @@ Build and test from the repository root with Node 22.18+:
 npm install
 npm --prefix ui ci
 npm --prefix ui run build
-node --test tests/*.test.ts ui/job.test.ts
+npm --prefix ui run build:worker
+node --test --test-isolation=none tests/*.test.ts ui/job.test.ts
 ```
 
-Publish the bundled `provider/worker.mjs` entry and `ui/dist` assets to the existing Worker using compatibility date `2026-12-01`. Route `/invoice`, `/api/proposal` and `/api/demo-video` to the Worker first. Preserve the encrypted `FIREWORKS_API_KEY` secret, optional `DEMO_VIDEO_URL` text variable and `PROPOSAL_LIMIT` rate-limit binding (namespace `1255506`, five requests per IP per 60 seconds per Cloudflare location). `POST /api/proposal` accepts a same-origin request with the provider name and task. Only the Worker calls Fireworks. [Workers Direct Upload](https://developers.cloudflare.com/workers/static-assets/direct-upload/) · [Rate-limit binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+Publish `provider/dist/worker.mjs` and `ui/dist` to `tabby-demo-invoice` with compatibility date `2026-12-01`. Route `/invoice` and all Tabby `/api/` endpoints to the Worker before static assets. Keep the encrypted `FIREWORKS_API_KEY`, optional `DEMO_VIDEO_URL`, and existing `PROPOSAL_LIMIT` binding. Its limit is five AI requests per IP per minute at each Cloudflare location. Fireworks credentials belong on the server. [Workers Direct Upload](https://developers.cloudflare.com/workers/static-assets/direct-upload/)
 
-Open the live demo, then check that `curl -fsS https://tabby.golnk.in/invoice` returns JSON with `providerId` equal to `tabby.eth`, `chainId` equal to `11155111` and `amount` equal to `"25000000"`. Visitors need no wallet or API key.
+Bind `TABBY_RUNS` to the dashboard D1 database. Apply `provider/dashboard.sql` and `provider/sessions.sql`. Bind `PAYMENTS` to the existing Sepolia payments database with `provider/payments.sql`. The `RELAY` service binding targets `tabby-payment-preview`. Keep `PAYMENT_STOP_AT=1796562000` for the event’s 6:30 p.m. IST signing cutoff. Separate keys authorize and relay payments. On the broadcaster host, supply owner-readable files through `BROADCASTER_KEY_FILE` and `RELAY_TOKEN_FILE`. The relay Worker stores the token’s SHA-256 verifier. Preserve `RELAY_STATE_DIR` across restarts. Run `node scripts/relay.ts` with `TABBY_URL` set to the relay service’s HTTPS origin and `STOP_AT=2026-12-06T18:30:00+05:30`. [Broadcaster](scripts/relay.ts) · [Settled receipt checks](chain/payment.ts)
+
+On the registered broadcaster host, start the existing relay with its protected files:
+
+```sh
+TABBY_URL=https://tabby-payment-preview.abdulmaajid7002.workers.dev \
+BROADCASTER_KEY_FILE="$HOME/.config/tabby-relay/broadcaster.key" \
+RELAY_TOKEN_FILE="$HOME/.config/tabby-relay/relay.token" \
+RELAY_STATE_DIR="$HOME/.local/state/tabby-relay" \
+STOP_AT=2026-12-06T18:30:00+05:30 node scripts/relay.ts
+```
+
+Production acceptance checks are read-only. A same-origin `POST /api/chat-checks` with an empty JSON object runs two cases. It corrupts two real completions to verify the retry limit. It also compares a real invoice to a smaller budget after a separate model recommends the seller. The response includes the model identifiers and policy result. The public `GET` uses a labeled malformed fixture. Run `node scripts/check-chat.mjs` to repeat the six public checks without a wallet. [Acceptance checks](provider/checks.ts)
+
+Open the live demo, then check that `curl -fsS https://tabby.golnk.in/invoice` returns JSON with `providerId` equal to `tabby.eth`, `chainId` equal to `11155111` and `amount` equal to `"25000000"`. Browsing and chat need no wallet or API key.
