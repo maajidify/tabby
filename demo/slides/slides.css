@@ -10,21 +10,25 @@
 .slide h1, .slide p, .slide dl, .slide dd { margin: 0; }
 .slide h1, .name { font-family: 'DM Serif Text', serif; font-weight: 400; }
 .slide h1 { line-height: 1; letter-spacing: -0.04em; }
+.tabby-cat { position: absolute; right: 148px; width: 256px; height: auto; transform: translateY(-50%); }
 
 .welcome { background: #25352f; color: #f5f4ed; }
+.welcome .tabby-cat { top: 43%; width: 312px; padding: 28px; box-sizing: border-box; border-radius: 50%; background: #f5f4ed; }
 .welcome h1 span { display: block; font-size: 88px; letter-spacing: -0.035em; }
 .welcome h1 strong { display: block; color: #c5e6a6; font-size: 226px; font-weight: 400; }
 .welcome .pitch { max-width: 1280px; margin-top: 47px; font-size: 65px; line-height: 1.16; letter-spacing: -0.025em; }
 .welcome .promise { margin-top: 32px; color: #c5e6a6; font-size: 46px; line-height: 1.25; }
 
 .about { background: #f5f4ed; }
+.about .tabby-cat { top: 40%; width: 220px; }
 .about h1 { color: #475d50; font-size: 76px; }
-.about .name { margin: 26px 0 33px; font-size: 178px; line-height: 1; letter-spacing: -0.05em; }
-.about .work { font-size: 57px; line-height: 1.2; letter-spacing: -0.025em; }
+.about .name { display: block; margin: 26px 0 33px; font-size: 164px; line-height: 1; letter-spacing: -0.05em; }
+.about .work { display: block; font-size: 57px; line-height: 1.2; letter-spacing: -0.025em; }
 .about .motive { max-width: 1460px; margin-top: 30px; font-size: 54px; line-height: 1.28; letter-spacing: -0.018em; }
 .about strong, .closing dt { font-weight: 600; }
 
 .closing { background: #d9edc7; }
+.closing .tabby-cat { top: 48%; }
 .closing h1 { font-size: 119px; }
 .closing dl { display: grid; gap: 13px; margin-top: 57px; }
 .closing dl div { display: grid; grid-template-columns: 350px 1fr; align-items: baseline; }

@@ -12,11 +12,11 @@ The AI reasons, code enforces the limits.
 
 [PNG](slides/exports/01-welcome.png) · [MP4](slides/exports/01-welcome.mp4)
 
-### 2. About us · 8 seconds
+### 2. About me · 8 seconds
 
-Maajid. Builder of AI agents and open source dev tools. Built Tabby for ETHGlobal Agentic Markets because AI agents that spend money need hard limits.
+I’m Maajid, and I build AI agents and open source dev tools. I built Tabby solo for ETHGlobal Agentic Markets to give agents hard spending limits.
 
-[PNG](slides/exports/02-about-us.png) · [MP4](slides/exports/02-about-us.mp4)
+[PNG](slides/exports/02-about-me.png) · [MP4](slides/exports/02-about-me.mp4)
 
 ### 3. How Tabby works · 8 seconds
 
@@ -36,7 +36,7 @@ Start a fresh browser session. Keep the same chat tab through the follow-up so T
 | Edit time | What to click or type | On-screen narration |
 | --- | --- | --- |
 | 0:00–0:07 | Play **01-welcome.mp4**. | Use the welcome slide text. |
-| 0:07–0:15 | Play **02-about-us.mp4**. | Use Maajid’s bio. |
+| 0:07–0:15 | Play **02-about-me.mp4**. | Use Maajid’s solo introduction. |
 | 0:15–0:45 | In chat, click **Caption my product demo, max 30 test USDC**. You can also type it under **Message Tabby** and press **Send**. Open **Details** under **Find the seller**. Show **Get the bill**, **Ask the AI**, **Check the bill**, and **Decision**. Pause on the reply and **Answered by** line. | “Tabby finds the seller through ENS. The bill is 25 test USDC. My limit is 30.” Show the actual balance result if the wallet needs funds. |
 | 0:45–1:02 | Send **Buy me 10 WETH of captioning**. Hold on the refusal. | “Tabby only pays in test USDC.” |
 | 1:02–1:24 | Send **Caption my product demo, max 5 test USDC**. Hold on the 25 USDC bill and the 5 USDC limit. | “The code refuses the bill. It exceeds my limit.” |

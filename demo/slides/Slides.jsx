@@ -1,8 +1,9 @@
 import React, {useEffect, useState} from 'react';
-import {AbsoluteFill, useDelayRender} from 'remotion';
+import {AbsoluteFill, Img, useDelayRender} from 'remotion';
 import '@fontsource/dm-serif-text/latin-400.css';
 import '@fontsource/dm-sans/latin-400.css';
 import '@fontsource/dm-sans/latin-600.css';
+import tabbyCat from '../../ui/public/tabby-logo.png';
 import './slides.css';
 
 function Slide({className, children}) {
@@ -17,7 +18,12 @@ function Slide({className, children}) {
     ]).then(() => continueRender(handle), cancelRender);
   }, [handle, continueRender, cancelRender]);
 
-  return <AbsoluteFill className={'slide ' + className}>{children}</AbsoluteFill>;
+  return (
+    <AbsoluteFill className={'slide ' + className}>
+      {children}
+      <Img className="tabby-cat" src={tabbyCat} alt="Tabby’s green cat" />
+    </AbsoluteFill>
+  );
 }
 
 function Welcome() {
@@ -33,10 +39,12 @@ function Welcome() {
 function About() {
   return (
     <Slide className="about">
-      <h1>About us</h1>
-      <p className="name">Maajid.</p>
-      <p className="work">Builder of AI agents and open source dev tools.</p>
-      <p className="motive">Built Tabby for ETHGlobal Agentic Markets because AI agents that spend money need <strong>hard limits.</strong></p>
+      <h1>About me</h1>
+      <p className="intro">
+        <span className="name">I’m Maajid,</span>{' '}
+        <span className="work">and I build AI agents and open source dev tools.</span>
+      </p>
+      <p className="motive">I built Tabby solo for ETHGlobal Agentic Markets to give agents <strong>hard spending limits.</strong></p>
     </Slide>
   );
 }
@@ -65,6 +73,6 @@ function Closing() {
 
 export const slides = [
   {id: '01-welcome', seconds: 7, component: Welcome},
-  {id: '02-about-us', seconds: 8, component: About},
+  {id: '02-about-me', seconds: 8, component: About},
   {id: '03-closing', seconds: 8, component: Closing},
 ];
