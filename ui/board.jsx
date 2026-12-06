@@ -10,7 +10,7 @@ import bloxchain from './marks/bloxchain.svg';
 
 const ensPage='https://sepolia.app.ens.domains/tabby.eth';
 const chain='https://sepolia.etherscan.io';
-const outcomes={lookup:'Seller found',question:'Answered',chitchat:'Answered',need_budget:'Needs a limit',need_task:'Needs a task',approved:'Approved for review',paid:'Approved and paid',refused:'Refused',
+const outcomes={lookup:'Seller found',question:'Answered',chitchat:'Answered',need_budget:'Needs a limit',need_task:'Needs a task',approved:'Bill passed',paid:'Approved and paid',refused:'Refused',
   funds:'Waiting for funds',model:'Waiting for AI',error:'Stopped'};
 const units=value=>formatUnits(BigInt(value),6);
 const stamp=new Intl.DateTimeFormat('en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',
@@ -81,7 +81,7 @@ function Partners(){return <section id="partners" className="board-section"><h2>
 const tools=[
   ['Look up a name','Read the seller’s details from ENS.'],['Read a bill','Get the price and payment deadline.'],
   ['Ask the AI','Ask whether the seller can do the job.'],['Check the rules','Check the recipient, currency, budget, and deadline.'],
-  ['Swap tokens','The owner approves the trade outside chat.'],['Pay a bill','The owner signs before the wallet pays.']
+  ['Swap tokens','The owner approves the trade outside chat.'],['Pay a bill','The owner signs payments outside this chat.']
 ];
 function Tools(){return <section id="tools" className="board-card"><h2>Tools</h2><dl className="tool-list">
   {tools.map(([name,text])=><div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl></section>;}

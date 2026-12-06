@@ -110,9 +110,9 @@ The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.00000152
 Open the dashboard for the current wallet balance, live ENS records, purchase receipts, decisions and measured step times. The historical demo includes 22 Sepolia transactions. Its 25.01 test USDC total includes the 0.01 permission test and the 25 USDC caption purchase. The six highlights link to their receipts. All 22 receipts together cost 0.000138673577144716 test ETH, including the reverted WETH call. [Dashboard](https://tabby.golnk.in/dashboard)
 
 1. Ask “What captioning services are available?” Tabby returns the seller’s current ENS records. A lookup needs no budget.
-2. Ask “Please caption my product launch video with a budget limit of 30 test USDC”. The chat streams the actual lookup, bill, model proposal, checks and wallet balance. A shortfall stops payment. “Again” reuses the task and limit.
-3. Try “Buy me 10 WETH of captioning”, then “Why did you refuse that?” The explanation uses the recorded decision for your session. “What did you pay?” uses verified receipts. The history distinguishes the earlier public demo from your purchases.
-4. A funded bill can enter owner review during the signing window. Connect the registered Sepolia owner, review the exact USDC transfer and approve it in the browser wallet. The separate broadcaster must be online to submit. Tabby verifies the transfer before displaying a paid receipt.
+2. Ask “Please caption my product launch video with a budget limit of 30 test USDC”. The chat streams the actual lookup, bill, model proposal, checks and wallet balance. A shortfall appears in the review. “Again” reuses the task and limit.
+3. Try “Buy me 10 WETH of captioning”, then “Why did you refuse that?” The explanation uses the recorded decision for your session. “What did you pay?” uses verified receipts. The chat distinguishes earlier verified purchases from new bill reviews.
+4. A funded bill ends with the model’s explanation and the policy result. The public chat reviews bills without connecting a visitor’s wallet or sending a transaction.
 5. Choose **Check the earlier payment** to inspect the original 25 USDC receipt. Hover, focus or tap partner badges to open the records. [Chat](https://tabby.golnk.in/chat)
 
 The Worker sends free text to Fireworks Nexus with high reasoning and temperature zero. Zod checks the intent. After a truncated response, the one retry leaves more room for the final JSON. The payment policy validates the token, resolved payee, exact integer amount, spending limit and expiry. A separate Fireworks call explains the checked outcome. Each answer names its serving model. The current Fireworks credential supports Nexus routing. Direct requests for Kimi K3.1 Pro returned HTTP 403. [Fireworks Nexus](https://fireworks.ai/product/nexus) · [Intent and replies](agent/dialogue.ts) · [Spending checks](agent/intent-policy.ts) · [Invoice checks](agent/policy.ts)
@@ -141,17 +141,7 @@ node --test --test-isolation=none tests/*.test.ts ui/job.test.ts
 
 Publish `provider/dist/worker.mjs` and `ui/dist` to `tabby-demo-invoice` with compatibility date `2026-12-01`. Route `/invoice` and all Tabby `/api/` endpoints to the Worker before static assets. Keep the encrypted `FIREWORKS_API_KEY`, optional `DEMO_VIDEO_URL`, and existing `PROPOSAL_LIMIT` binding. Its limit is five AI requests per IP per minute at each Cloudflare location. Fireworks credentials belong on the server. [Workers Direct Upload](https://developers.cloudflare.com/workers/static-assets/direct-upload/)
 
-Bind `TABBY_RUNS` to the dashboard D1 database. Apply `provider/dashboard.sql` and `provider/sessions.sql`. Bind `PAYMENTS` to the existing Sepolia payments database with `provider/payments.sql`. The `RELAY` service binding targets `tabby-payment-preview`. Keep `PAYMENT_STOP_AT=1796562000` for the event’s 6:30 p.m. IST signing cutoff. Separate keys authorize and relay payments. On the broadcaster host, supply owner-readable files through `BROADCASTER_KEY_FILE` and `RELAY_TOKEN_FILE`. The relay Worker stores the token’s SHA-256 verifier. Preserve `RELAY_STATE_DIR` across restarts. Run `node scripts/relay.ts` with `TABBY_URL` set to the relay service’s HTTPS origin and `STOP_AT=2026-12-06T18:30:00+05:30`. [Broadcaster](scripts/relay.ts) · [Settled receipt checks](chain/payment.ts)
-
-On the registered broadcaster host, start the existing relay with its protected files:
-
-```sh
-TABBY_URL=https://tabby-payment-preview.abdulmaajid7002.workers.dev \
-BROADCASTER_KEY_FILE="$HOME/.config/tabby-relay/broadcaster.key" \
-RELAY_TOKEN_FILE="$HOME/.config/tabby-relay/relay.token" \
-RELAY_STATE_DIR="$HOME/.local/state/tabby-relay" \
-STOP_AT=2026-12-06T18:30:00+05:30 node scripts/relay.ts
-```
+Bind `TABBY_RUNS` to the dashboard D1 database. Apply `provider/dashboard.sql` and `provider/sessions.sql`. The public Worker reads existing payment records through the `PAYMENTS` database binding. New reviews end after the bill and balance checks. The old public preparation and signing routes return HTTP 410. Owners can use the separate purchase CLI documented above. [Receipt verification](chain/payment.ts)
 
 Production acceptance checks are read-only. A same-origin `POST /api/chat-checks` with an empty JSON object runs two cases. It corrupts two real completions to verify the retry limit. It also compares a real invoice to a smaller budget after a separate model recommends the seller. The response includes the model identifiers and policy result. The public `GET` uses a labeled malformed fixture. Run `node scripts/check-chat.mjs` to repeat the six public checks without a wallet. [Acceptance checks](provider/checks.ts)
 

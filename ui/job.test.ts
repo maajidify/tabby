@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {loadChat} from './chat.ts';
 import { makeJob } from './job.ts';
 
 test('exports exactly the inputs for a purchase preview', () => {
@@ -22,4 +23,16 @@ test('rejects invalid requests before export', () => {
     assert.throws(() => makeJob('Captions', '25', name));
   }
   assert.throws(() => makeJob(' ', '25', 'tabby.eth'));
+});
+
+test('saved payment reviews keep receipt links without keeping signing tickets',()=>{
+  const hash='0x'+'a'.repeat(64);
+  const rows=[{id:'ask',user:true,text:'Find captions'},
+    {id:'old',terms:{ticket:'private-review'},started:true,answer:'Approve payment?'},
+    {id:'sent',terms:{ticket:'private-paid-review'},state:'verified',hash}];
+  const chat=loadChat({getItem:()=>JSON.stringify({rows})});
+  assert.deepEqual(chat.rows[0],rows[0]);
+  assert.deepEqual(chat.rows[1],{id:'old',system:true,text:'This earlier bill review has closed.'});
+  assert.equal(chat.rows[2].receiptHash,hash);
+  assert.doesNotMatch(JSON.stringify(chat),/private-review|private-paid-review|Approve payment/);
 });
