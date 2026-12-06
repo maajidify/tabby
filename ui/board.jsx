@@ -10,7 +10,7 @@ import bloxchain from './marks/bloxchain.svg';
 
 const ensPage='https://sepolia.app.ens.domains/tabby.eth';
 const chain='https://sepolia.etherscan.io';
-const outcomes={approved:'Approved for review',paid:'Approved and paid',refused:'Refused',
+const outcomes={lookup:'Seller found',question:'Answered',chitchat:'Answered',need_budget:'Needs a limit',need_task:'Needs a task',approved:'Approved for review',paid:'Approved and paid',refused:'Refused',
   funds:'Waiting for funds',model:'Waiting for AI',error:'Stopped'};
 const units=value=>formatUnits(BigInt(value),6);
 const stamp=new Intl.DateTimeFormat('en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',

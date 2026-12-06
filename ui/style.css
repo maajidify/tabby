@@ -131,3 +131,7 @@ textarea { width:100%; min-width:0; resize:vertical; padding:10px 12px; border:1
 
 .page-links {margin-left:auto;margin-right:clamp(14px,3vw,36px)}
 .page-links a {color:#e3e9df;font-size:14px;font-weight:600;text-underline-offset:4px}
+.answered,.chat-note {display:block;margin:6px 0 0;color:#526254;font-size:12px;overflow-wrap:anywhere}
+.chat-intro {padding:6px 0 14px}
+.chat-intro p {margin:0 0 10px}
+.wallet-panel {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}

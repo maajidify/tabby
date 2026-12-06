@@ -1,4 +1,5 @@
 export const titles={
+  'Understand request':'Understand your request', 'Write reply':'Explain the result', 'Check request':'Check the request',
   'ENS discovery':'Find the seller', 'Provider invoice':'Get the bill',
   'Model proposal':'Ask the AI', 'Purchase checks':'Check the bill',
   'Account balance':'Check the wallet', 'Policy decision':'Decision',
