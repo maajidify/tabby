@@ -60,9 +60,24 @@ At [block 12,278,647](https://sepolia.etherscan.io/block/12278647), the Account 
 
 All eight receipts succeeded and used 22,843,917 gas, costing 0.000046174503451936 Sepolia ETH in total. The swap transferred 0.000106990107316849 test WETH out of the Account and 5.01 test USDC into it. At block 12,278,680 the Account held 25 USDC and 0.000001069901073169 WETH, and its WETH allowance to SwapRouter02 was zero. The owner-authorized provider payment remains a separate Step 5 action. [Swap encoding](chain/uniswap.ts) · [Simulation and balance checks](scripts/step3-swap.ts)
 
+## Step 4 ENSv2 registration on Sepolia
+
+`tabby.eth` is registered to `0xCDb08382062eBAE1678aC1a5962EE6386E9CD789` through **2027-01-03 05:51:12 UTC**. The Sepolia universal resolver returned the live HTTPS invoice endpoint for `com.tabby.invoice` and `0xcdb08382062ebae1678ac1a5962ee6386e9cd789` for the Sepolia payment address (coin type 2158638759). The invoice fetched from that endpoint matched the resolved payee and passed the purchase policy for 25 test USDC. [Resolver contract](https://sepolia.etherscan.io/address/0x34614053Bcc07dD9F7BB28BB0e23a1F53Ff993c7) · [Public invoice](https://tabby.golnk.in/invoice)
+
+| Owner transaction | Gas used | Sepolia receipt |
+| --- | ---: | --- |
+| Deploy the permissioned resolver | 790,914 | [0x90de6389399cf1f75e46748af21a0dfa1fba09721275610f81953773cdbcbcf1](https://sepolia.etherscan.io/tx/0x90de6389399cf1f75e46748af21a0dfa1fba09721275610f81953773cdbcbcf1) |
+| Mint the rent in ENS MockUSDC | 140,589 | [0xf37795cbaf316761076eb981d8a7ef1c83a09a44e4a92c484eee3a09c9911043](https://sepolia.etherscan.io/tx/0xf37795cbaf316761076eb981d8a7ef1c83a09a44e4a92c484eee3a09c9911043) |
+| Approve the exact rent | 128,274 | [0xc8e73e9056479dae802c17c23099aafae214f37c360c18b2f0812dfda5f2a3eb](https://sepolia.etherscan.io/tx/0xc8e73e9056479dae802c17c23099aafae214f37c360c18b2f0812dfda5f2a3eb) |
+| Commit the name | 127,458 | [0xd56bc56733d24c8c869bb7191b4bb26a6475d0e08315b2078e0fcebb95b61320](https://sepolia.etherscan.io/tx/0xd56bc56733d24c8c869bb7191b4bb26a6475d0e08315b2078e0fcebb95b61320) |
+| Register for 28 days | 654,291 | [0x4c796d5f26bed756cc83335e42241658c7c3d1fbb1089d777f2f1985dc9dd36c](https://sepolia.etherscan.io/tx/0x4c796d5f26bed756cc83335e42241658c7c3d1fbb1089d777f2f1985dc9dd36c) |
+| Publish both provider records | 498,363 | [0x20df42b143038db09dd660b9f0a2c87404007b9b09314fdb900da1f7940ec88e](https://sepolia.etherscan.io/tx/0x20df42b143038db09dd660b9f0a2c87404007b9b09314fdb900da1f7940ec88e) |
+
+The registrar collected 0.613701 ENS MockUSDC and the remaining allowance was zero. The six successful receipts total 2,339,889 gas and 0.000002429074317489 Sepolia ETH in fees, within the approved 0.0000042739968 ETH ceiling. The quoted 25 Circle test USDC is a separate demo invoice.
+
 ## Step 5 purchasing agent
 
-The owner supplies the task, provider identity, expected payee and job budget. The provider supplies a separate invoice. The [Fireworks proposal](agent/fireworks.ts) selects or declines the fixed captioning provider and gives one reason. The [TypeScript policy](agent/purchase.ts) checks the job, invoice, Sepolia chain, USDC, payee, expiry and integer amount, then reserves one purchase per job in SQLite. ENS discovery is Step 4.
+The owner supplies the task, provider identity, expected payee and job budget. The provider supplies a separate invoice. The [Fireworks proposal](agent/fireworks.ts) selects or declines the fixed captioning provider and gives one reason. The [TypeScript policy](agent/purchase.ts) checks the job, invoice, Sepolia chain, USDC, payee, expiry and integer amount, then reserves one purchase per job in SQLite. The Step 4 records above provide the verified values for this file-based CLI.
 
 With Node 22.18+ and dependencies installed, save these inputs as `job.json` and `invoice.json` in your working directory. The owner's address serves as the demo payee. Set `expires` to a future Unix timestamp in seconds before the first run. Keep the original invoice when replaying a job.
 
@@ -87,7 +102,7 @@ For settlement, the owner signs the matching Bloxchain meta-transaction with a d
 
 Cloudflare Worker `tabby-demo-invoice` serves [the provider](https://tabby.golnk.in/) and [its invoice endpoint](https://tabby.golnk.in/invoice). Cloudflare reports the custom domain enabled. The provider requires no secrets, database, model calls or RPC access. Opening the endpoint issues a demo quote. The buyer still has to validate it and obtain the owner’s authorization to pay.
 
-`GET /invoice` issues a 25 test USDC captioning invoice on Sepolia, valid for 30 minutes. To retrieve that same invoice, use `GET /invoice?jobId=<returned jobId>` before it expires. A fresh call to the bare endpoint starts a new job. For Step 5, use the same job ID, provider ID `tabby.eth`, and the independently verified payee in the owner job. The demo payee is `0xcdb08382062ebae1678ac1a5962ee6386e9cd789`. Until ENS resolution is demonstrated, identify this as the fixed-provider configuration. Local tests checked the quote against Tabby’s purchase policy and confirmed an 8-digit base-unit amount of `25000000` exceeds a 5 USDC job budget.
+`GET /invoice` issues a 25 test USDC captioning invoice on Sepolia, valid for 30 minutes. To retrieve that same invoice, use `GET /invoice?jobId=<returned jobId>` before it expires. A fresh call to the bare endpoint starts a new job. For Step 5, use the same job ID, provider ID `tabby.eth`, and the independently verified payee in the owner job. The demo payee is `0xcdb08382062ebae1678ac1a5962ee6386e9cd789`. The file-based purchase CLI takes the expected payee from the job configuration. Local tests checked the quote against Tabby’s purchase policy and confirmed an 8-digit base-unit amount of `25000000` exceeds a 5 USDC job budget.
 
 ### Reproduce the deployment
 

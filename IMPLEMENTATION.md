@@ -38,7 +38,9 @@ The selected provider name is **`tabby.eth`**. At [Sepolia block 12,278,903](htt
 
 At [Sepolia block 12,278,760](https://sepolia.etherscan.io/block/12278760), a scan of the v2 ETHRegistry’s ERC-1155 transfers from its deployment through that block found no second-level .eth token received by the project’s owner, broadcaster, recovery or governed Account. The owner had 0.019704033982377606 test ETH. The owner’s balance and registrar allowance for the ENS token were both zero. [ENS deployments](https://docs.ens.domains/learn/deployments/) · [Registrar](https://sepolia.etherscan.io/address/0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3) · [ENS MockUSDC](https://sepolia.etherscan.io/address/0x240b0316df57887dbbe58b586508b19e633a14aa)
 
-The proposed signer, registrant, record editor and demo payee is the project owner. A two-block simulation for `tabby.eth` against block 12,278,903 gave the following results. It used a reserved example URL to measure the record write.
+The public endpoint returned HTTP 200 with a 30-minute invoice for 25 Circle test USDC. It passed the Step 5 policy for the expected provider, Sepolia chain, token, payee and amount. Fetching the quote again by job ID returned the identical invoice. [Live invoice](https://tabby.golnk.in/invoice)
+
+At [Sepolia block 12,280,465](https://sepolia.etherscan.io/block/12280465), `tabby.eth` was available for 28 days at 0.613701 ENS MockUSDC with zero premium. The owner had 0.019704033982377606 Sepolia ETH, zero ENS MockUSDC and zero registrar allowance. The owner wallet `0xcdb08382062ebae1678ac1a5962ee6386e9cd789` signs all six transactions and is the registrant, record editor and demo payee.
 
 | Owner transaction | Simulated gas | Proposed gas limit |
 | --- | ---: | ---: |
@@ -47,8 +49,8 @@ The proposed signer, registrant, record editor and demo payee is the project own
 | Approve the registrar for exactly that fee | 128,274 | 210,000 |
 | Commit the name | 127,458 | 210,000 |
 | Register for 28 days after the 60-second minimum commitment age | 654,303 | 1,100,000 |
-| Publish the HTTPS invoice endpoint and Sepolia payment address together | 719,198 | 1,150,000 |
+| Publish the HTTPS invoice endpoint and Sepolia payment address together | 498,363 | 800,000 |
 
-All six simulated transactions succeeded. A subsequent lookup through the Universal Resolver proxy returned the example endpoint under the app-specific text key `com.tabby.invoice` and the owner’s address under the Sepolia coin type (ENSIP-11). The gas total was 2,560,736, or 0.000002993838401152 test ETH at the modeled fee. The proposed ceiling was 4,150,000 gas at 1,338,264 wei per gas, totaling 0.0000055537956 test ETH. Before signing, confirm the actual public endpoint serves an invoice with the expected payee, repeat the simulation with that URL, recheck availability, price and fees, and use a fresh private commitment secret. Registration and live resolution are pending. [ENSIP-11](https://docs.ens.domains/ensip/11/)
+All six calls succeeded in a two-block simulation. ENS resolution returned `https://tabby.golnk.in/invoice` for `com.tabby.invoice` and the invoice payee for the Sepolia address record. The simulated registry owner matched the signer and the registrar allowance ended at zero. Total gas was 2,339,901, estimated at 0.000002485835945568 Sepolia ETH. The proposed limits total 3,800,000 gas at up to 1,124,736 wei/gas (priority up to 1,000,000 wei/gas), for a maximum fee of 0.0000042739968 Sepolia ETH. Read-back calls cost no gas.
 
-The 28-day registration target is `tabby.eth`. Its intended `com.tabby.invoice` text record is `https://tabby.golnk.in/invoice`. After the builder confirms the endpoint is live, fetch it publicly, validate the returned invoice against the Sepolia payment policy, and rerun the two-block simulation with that exact URL. Present refreshed rent, signer, transaction details and gas ceilings for approval before any ENS transaction. Use the same HTTPS endpoint directly for the fixed-provider fallback.
+Live registration and record publication succeeded in six transactions. The onchain term expires 2027-01-03 05:51:12 UTC. Read-back through the universal resolver and a fresh invoice fetch verified both records. Gas fees totaled 0.000002429074317489 Sepolia ETH. [Receipts and resolver](README.md#step-4-ensv2-registration-on-sepolia) · [ENSIP-11](https://docs.ens.domains/ensip/11/)
