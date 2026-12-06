@@ -101,6 +101,10 @@ Invoice `inv-caption-1796536531-303db667-eb5f-4ece-9f55-438789d690dd` settled in
 
 The broadcaster paid 1,432,608 gas at 1,062,491 wei per gas, totaling 0.000001522133106528 Sepolia ETH against the approved 0.0000022 ETH ceiling. The purchase ledger marks the invoice paid and returns the same receipt on replay.
 
+## Step 6 job form
+
+From `ui/`, run `npm ci` and `npm run dev`. Open the local URL printed by Vite, enter the captioning task, maximum test USDC spend and provider ENS name, then select **Download job file**. The React form converts the budget to six-decimal base units and normalizes the name with `@adraffy/ens-normalize`. From the repository root, preview the downloaded job with `npm run step5 -- --job /path/to/job.json --preview`. ENS discovery takes place in that CLI step.
+
 ## Public demo invoice provider
 
 Cloudflare Worker `tabby-demo-invoice` serves [the provider](https://tabby.golnk.in/) and [its invoice endpoint](https://tabby.golnk.in/invoice). Cloudflare reports the custom domain enabled. The provider requires no secrets, database, model calls or RPC access. Opening the endpoint issues a demo quote. The buyer still has to validate it and obtain the owner’s authorization to pay.

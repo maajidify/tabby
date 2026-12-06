@@ -6,3 +6,4 @@ __pycache__/
 .wallets/
 
 node_modules
+/ui/dist/
