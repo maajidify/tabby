@@ -54,6 +54,7 @@
 | `ui/public/{tabby-logo.png,favicon.ico}`, `ui/{index.html,chat.html,dashboard.html,main.jsx,style.css,landing.css}`, `AI_USAGE.md` | Generated the cat mark with the built-in image generator. Sized it for the site headers, footers and browser tabs. | Reviewed the header and favicon preview and approved this design. |
 | `ui/marks/{tabby-tab-16.png,tabby-tab-32.png}`, `ui/public/apple-touch-icon.png`, `ui/{index.html,chat.html,dashboard.html}`, `AI_USAGE.md` | Exported the approved mark as browser PNGs and a mobile touch icon. Linked each page to the new icons. | Reported that the original favicon did not appear. |
 | `LICENSE`, `AI_USAGE.md` | Added GitHub’s standard MIT text and the 2026 Tabby contributors copyright notice. | Selected the MIT license for the project. |
+| `DESIGN.md`, `TECHSTACK.md`, `ETHGLOBAL_RULES.md`, `AI_USAGE.md` | Documented the shipped chat, operator permissions, partner clients and Worker configuration. Updated the evidence status. | Requested documentation for judges and builders. |
 
 ### Tabby logo prompt
 

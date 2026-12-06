@@ -1,27 +1,33 @@
-# TECHSTACK.md
+# Technology stack
 
-## Chain
-- Ethereum Sepolia (chainId 11155111). Explorer: sepolia.etherscan.io.
+## Runtime and libraries
 
-## Language and runtime
-- TypeScript, Node 18.20.5+ for the Bloxchain packages (check UI tooling separately).
-- viem for all chain calls (works with the Bloxchain SDK and ENS).
+| Component | Implementation |
+| --- | --- |
+| Runtime | TypeScript on Node.js 22.18 or later for local scripts and tests. Cloudflare Workers serves the deployed application. |
+| Chain | Ethereum Sepolia, chain ID `11155111`. viem reads contracts, encodes calls and verifies receipts. |
+| Agent | Plain TypeScript, Fireworks Nexus and Zod. The server requests the `auto` route with high reasoning effort and records the model that serves each response. |
+| Interface | React and Vite. The landing page, chat and dashboard share one origin with the invoice provider. |
+| Storage | Cloudflare D1 stores session history and public run summaries. The operator CLI keeps its purchase ledger in SQLite. |
+| Tests | Node’s built-in test runner covers intent, policy, discovery, duplicate invoices, settlement and the UI job model. |
 
-## Sponsor tools
-- Bloxchain: @bloxchain/sdk and @bloxchain/contracts, latest major 2, pin the exact versions after install. Addresses only from official-deployed-addresses.json. BasicFactory on Sepolia: 0xd0b7fb73518a6f02a06213c909ecb9f410c48da8. Use the SDK helper for the Sepolia gas limit on the mint.
-- Uniswap: Sepolia deployments from docs.uniswap.org, exact-output swap with a max input limit. The 3 test USDC exact-output simulation succeeded. See the block, pair and tier in IMPLEMENTATION.md; requote before signing.
-- ENS: Sepolia name with text records for endpoint and payment address, resolved at runtime with viem. Sepolia ENSv2 deployment is confirmed. Provider registration and live record resolution are pending.
+The root and UI manifests pin the project’s direct npm dependencies. The UI includes the ENS name-normalization library. [Root packages](package.json) · [UI packages](ui/package.json) · [Fireworks integration](agent/dialogue.ts)
 
-## App
-- Step 5 uses plain TypeScript. The server calls the Fireworks chat completions API using `FIREWORKS_API_KEY` from its local environment. The model proposes a provider and explains its choice. TypeScript checks the invoice, payee, expiry, remaining budget and duplicate purchase before it can request settlement.
-- Step 5 requests the Fireworks Nexus open-model route `auto` with high reasoning effort and a constrained JSON Schema. Record the serving model returned by the API with each proposal. The verified run used GLM-5.3 Flash (`glm-5p3-flash`). The project key's plan rejected a direct Kimi K3.1 Pro request. [Fireworks model catalog](https://fireworks.ai/models/fireworks/glm-5p3-flash) · [Structured responses](https://docs.fireworks.ai/structured-responses/structured-response-formatting)
-- Provider agent: small Express or Hono server returning quote and result.
-- UI: Vite + React, deployed to a free host (Vercel or Cloudflare Pages).
-- Test tokens: tiny mock ERC-20 for payments if no suitable Sepolia token exists.
+## Partner integrations
 
-## Config
-- .env (gitignored): RPC_URL, OWNER_PRIVATE_KEY, BROADCASTER_PRIVATE_KEY, RECOVERY_ADDRESS, TOKEN_ADDRESS, OTHER_TOKEN_ADDRESS.
-- .env.example lists variable names only. In the local checkout, the broadcaster uses .env, owner-only commands use .wallets/owner/.env, and .wallets/recovery/.env stores the recovery key. Load only the role needed for a command.
+- **Uniswap v3.** QuoterV2 quotes the exact USDC shortfall across four fee tiers. SwapRouter02 executes `exactOutputSingle` with a WETH input cap. The recorded swap and allowance cleanup are documented in the README. [Sepolia deployments](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-ethereum-deployments) · [Swap evidence](README.md#step-3-confirmed-on-sepolia)
+- **ParticleCS Bloxchain.** `@bloxchain/sdk@2.0.2` and `@bloxchain/contracts@2.0.0` supply the typed-data helpers, ABI and deployment catalog. The owner minted the Account with the official Sepolia BasicFactory and SDK gas helper. [Address catalog](https://github.com/PracticalParticle/Bloxchain-Protocol/blob/main/official-deployed-addresses.json) · [Account evidence](README.md#sepolia-governed-account)
+- **ENSv2.** The Sepolia universal resolver reads the `com.tabby.invoice` text record and chain-specific payment address at the same block. The client verifies that the invoice names the resolved payee. [Discovery client](chain/discovery.ts) · [Registration](README.md#step-4-ensv2-registration-on-sepolia)
 
-## Rule
-Anything marked unverified gets checked against official docs before it's used.
+## Configuration
+
+| Where | Name | Purpose |
+| --- | --- | --- |
+| Local CLI | `RPC_URL` | Sepolia RPC for ENS, balance and receipt reads. The historical funding simulation also needs `eth_simulateV1`. |
+| Server or local CLI | `FIREWORKS_API_KEY` | Authenticates model calls. Store the production value as an encrypted Worker secret. |
+| Worker | `TABBY_RUNS` | D1 database for the dashboard and private sessions. Apply `provider/dashboard.sql` and `provider/sessions.sql`. |
+| Worker | `PAYMENTS` | D1 database for existing payment records. Its schema is `provider/payments.sql`. |
+| Worker | `PROPOSAL_LIMIT` | Cloudflare rate-limit binding for public model requests. |
+| Worker, optional | `DEMO_VIDEO_URL` | Public or unlisted YouTube URL for the homepage video. |
+
+Copy only the variables a command needs into a gitignored `.env`. The swap simulation reads the operator’s owner key from `.wallets/owner/.env`. Keep wallet keys and signed payloads with the operator. Visitors can use the hosted chat and inspect receipts without credentials. [Environment template](.env.example) · [Worker deployment](README.md#worker-routes-and-deployment)

@@ -46,4 +46,4 @@ The top ten teams receive finalist awards. Amounts below are per team member. Tr
 
 ## Team decisions and current evidence
 
-Tabby’s **7:30 p.m. IST code freeze**, Sepolia-only deployment policy, commit format and `AI_USAGE.md` convention come from the team. The governed Account mint is recorded in the [README](README.md). The purchase, policy enforcement receipts, resolving ENS name, live demo and feedback submissions are still outstanding. [Tabby contributor guide](AGENTS.md)
+Tabby’s **7:30 p.m. IST code freeze**, Sepolia-only deployment policy, commit format and `AI_USAGE.md` convention come from the team. The public demo, resolving ENS records, swap, settled invoice and rejected transfer have evidence in the README. The repository also contains the partner feedback and MIT license. Track form submissions separately in the event dashboard. [Project evidence](README.md) · [Partner feedback](FEEDBACK.md) · [License](LICENSE)
