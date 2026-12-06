@@ -42,3 +42,12 @@ test('demo settings accept a YouTube share or watch link and otherwise keep the 
   }
   assert.equal(provider.fetch(new Request(origin+'/api/demo-video',{method:'POST'})).status,405);
 });
+
+test('the public Worker retires signing before accessing payment credentials',async()=>{
+  for(const action of ['prepare','sign']){
+    const response=await provider.fetch(new Request(origin+'/api/payment/'+action,{method:'POST',
+      headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({ticket:'previous-review'})}));
+    assert.equal(response.status,410);
+    assert.match((await response.json()).error,/only reviews bills and receipts/);
+  }
+});

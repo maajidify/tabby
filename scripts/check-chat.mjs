@@ -31,6 +31,7 @@ async function turn(key,message){
 }
 const buy=await turn('purchase','Please caption my product launch video with a budget limit of 30 test USDC');
 assert.equal(buy.answer.intent,'purchase');assert.equal(buy.answer.budget_usdc,30);
+assert.equal(buy.answer.terms,null);
 assert.ok(['funds','approved'].includes(buy.answer.outcome));
 assert.ok(buy.steps.some(s=>s.label==='Purchase checks'&&s.status==='pass'));
 const lookup=await turn('lookup','What captioning services are available?');

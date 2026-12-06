@@ -20,18 +20,19 @@ export async function reconcileTicket(env:any,session:string,ticket:string){
 
 export async function checkoutResponse(request:Request,env:any){
   const path=new URL(request.url).pathname;
-  if(!['/api/payment/status','/api/payment/prepare','/api/payment/sign'].includes(path))return reply({error:'Unknown action.'},404);
+  if(path==='/api/payment/prepare'||path==='/api/payment/sign')
+    return reply({error:'This public chat only reviews bills and receipts.'},410);
+  if(path!=='/api/payment/status')return reply({error:'Unknown action.'},404);
   const input=await readDemoPost(request);if(input instanceof Response)return input;
-  if(!env.RELAY||!env.PAYMENTS||typeof input?.ticket!=='string')return reply({error:'Payment unavailable.'},400);
+  if(!env.PAYMENTS||!env.TABBY_RUNS||typeof input?.ticket!=='string')return reply({error:'Payment unavailable.'},400);
   const session=await sessionFor(request);
   if(!await env.TABBY_RUNS.prepare('SELECT id FROM chat_turns WHERE session=? AND ticket=?').bind(session.id,input.ticket).first())
     return reply({error:'Unknown payment in this session.'},404);
-  const url=new URL(path,request.url);
-  const forwarded=await env.RELAY.fetch(new Request(url,{method:'POST',headers:{Origin:url.origin,'Content-Type':'application/json'},body:JSON.stringify(input)}));
-  if(!forwarded.ok)return reply({error:'Payment service declined this request.'},forwarded.status);
-  const result=await forwarded.json();
-  if(result.state==='verified'&&!await reconcileTicket(env,session.id,input.ticket))return reply({error:'Payment proof is unavailable.'},503);
-  return reply(result);
+  const row=await env.PAYMENTS.prepare('SELECT state,hash,detail FROM payments WHERE ticket=?').bind(input.ticket).first();
+  if(!row)return reply({error:'Unknown payment.'},404);
+  if(row.state==='review'||row.state==='prepared')return reply({state:'closed',hash:null,detail:'This bill review has closed.'});
+  if(row.state==='verified'&&!await reconcileTicket(env,session.id,input.ticket))return reply({error:'Payment proof is unavailable.'},503);
+  return reply({state:row.state,hash:row.hash,detail:row.detail});
 }
 
 export async function sessionPayments(env:any,session:string){

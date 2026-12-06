@@ -8,20 +8,18 @@ import {preview} from '../agent/preview.ts';
 import type {PreviewOutcome,Stage} from '../agent/preview.ts';
 import {resolveProvider} from '../chain/discovery.ts';
 import {client} from '../chain/public.ts';
-import {account} from '../chain/uniswap.ts';
 import {policy} from '../agent/policy.ts';
 import {readDemoPost,reply} from './proposal.ts';
 import {invoiceReader,provider} from './monitor.ts';
 import {history,saveTurn,saveAnswer,sessionFor} from './session.ts';
 import {sessionPayments} from './checkout.ts';
-import {reserveProposal} from './payments.mjs';
 import {saveRun,trackRun} from './run-log.ts';
 
 const decimal=(raw:string)=>formatUnits(BigInt(raw),6);
 const publicReasons={lookup:'ENS returned the seller’s details.',question:'Answered from the session and verified records.',
   chitchat:'The agent answered a chat message.',need_budget:'A purchase needs a confirmed spending limit.',
   need_task:'The agent needs a caption task.'};
-type Turn={outcome:PreviewOutcome;facts:Facts;memo?:Memory;terms?:any};
+type Turn={outcome:PreviewOutcome;facts:Facts;memo?:Memory};
 type Execution={env:any;request:Request;localInvoice:(r:Request)=>Response;emit:(s:Stage)=>void;session:string;message:string};
 async function execute(intent:Intent,prior:Awaited<ReturnType<typeof history>>,ops:Execution):Promise<Turn>{
   const {env,emit,message}=ops;
@@ -61,7 +59,7 @@ async function execute(intent:Intent,prior:Awaited<ReturnType<typeof history>>,o
   if(action.kind!=='purchase')throw Error('Unknown action');
   const memo={task:action.task,limit:action.limit};
   const facts:Facts={task:action.task,limit:action.limit+' test USDC',provider:provider.id};
-  let resolved:Awaited<ReturnType<typeof resolveProvider>>|undefined, invoice:any,decision:any, final:PreviewOutcome='error';
+  let resolved:Awaited<ReturnType<typeof resolveProvider>>|undefined, invoice:any, final:PreviewOutcome='error';
   let reason='The bill could not be verified.',wrongPayee=false;
   const read=invoiceReader(ops.request,ops.localInvoice);
   const saved=await preview({task:action.task,budget:action.units,provider},step=>{
@@ -76,30 +74,18 @@ async function execute(intent:Intent,prior:Awaited<ReturnType<typeof history>>,o
     const response=await read(url,init);
     if(response.ok)invoice=await response.clone().json();
     return response;
-  },async job=>{
-    decision=await propose(job.task,provider,env.FIREWORKS_API_KEY,(url,init)=>fetch(url,{...init,redirect:'manual'}));
-    return decision;
-  });
+  },job=>propose(job.task,provider,env.FIREWORKS_API_KEY,(url,init)=>fetch(url,{...init,redirect:'manual'})));
   if(wrongPayee){facts.requested_payee=action.hints.join(', ');final='refused';reason='The requested recipient differs from the registered seller.';}
   facts.reason=reason;
   if(final==='funds')facts.next='The spending wallet needs funds before another review. No payment was sent.';
   if(invoice && /^[1-9]\d{0,77}$/.test(invoice.amount))facts.bill=decimal(invoice.amount)+' test USDC';
-  if(!saved||!resolved||!invoice||!decision)return {outcome:final,memo,facts};
+  if(!saved||!resolved||!invoice)return {outcome:final,memo,facts};
   const job={id:invoice.jobId,task:action.task,budget:action.units,provider:{...provider,endpoint:resolved.endpoint,payee:resolved.payee}};
   const refusal=policy(job,invoice);
   if(refusal)return {outcome:'refused',memo,facts:{...facts,reason:'The bill changed or expired before review.'}};
-  const stopAt=Number(env.PAYMENT_STOP_AT);
-  if(!env.PAYMENTS||!env.RELAY||!Number.isFinite(stopAt)||Date.now()>=stopAt*1000)
-    return {outcome:'approved',memo,facts:{...facts,reason:'The bill passed. The signing window is closed. No payment was sent.'}};
-  let ticket:string;
-  try{ticket=await reserveProposal(env.PAYMENTS,{job,invoice},decision);}
-  catch(error){
-    if(error instanceof Error&&error.message==='Invoice already reserved. Request a new invoice.')
-      return {outcome:'refused',memo,facts:{...facts,reason:'This bill already has a payment review.'}};
-    throw error;
-  }
-  return {outcome:'approved',memo,facts:{...facts,next:'The owner must sign the exact bill. No payment has been sent.'},
-    terms:{...saved,ticket,stopAt,job,invoice}};
+  return {outcome:'approved',memo,facts:{...facts,
+    reason:'The bill passed the checks. The public chat only reviews bills.',
+    payment:'This review sent 0 test USDC.'}};
 }
 
 export async function conversationResponse(request:Request,env:any,ctx:any,localInvoice:(r:Request)=>Response,override?:Complete){
@@ -133,7 +119,7 @@ export async function conversationResponse(request:Request,env:any,ctx:any,local
         emit({label:'Policy decision',status:stopped?'fail':waiting?'waiting':'pass',outcome:result.outcome,detail:summary});
         operation='session_write';
         const storedFacts=Object.fromEntries(Object.entries(result.facts).filter(([k])=>!['previous','recent_activity','last_refusal'].includes(k)));
-        const recorded=await saveTurn(env.TABBY_RUNS,session.id,message,result.memo??null,result.outcome,storedFacts,'',result.terms?.ticket);
+        const recorded=await saveTurn(env.TABBY_RUNS,session.id,message,result.memo??null,result.outcome,storedFacts,'');
         phase='Write reply';operation='reply_model';emit({label:phase,status:'working',detail:'Writing from the checked facts…'});
         const answer=await explain(message,result.outcome,result.facts,complete);
         emit({label:phase,status:'pass',detail:'The AI answered from the checked facts.',facts:[['AI model',answer.model]]});
@@ -143,7 +129,7 @@ export async function conversationResponse(request:Request,env:any,ctx:any,local
         const effectiveLimit=result.memo?.limit??null;
         send({done:true,intent:intent.intent,parsed_budget_usdc:intent.budget_usdc,
           budget_usdc:effectiveLimit===null?null:Number(effectiveLimit),outcome:result.outcome,reason:result.facts.reason,
-          answer:answer.value.text,model:answer.model,intentModel,terms:result.terms??null});
+          answer:answer.value.text,model:answer.model,intentModel,terms:null});
       }catch(error){
         const info=error instanceof InvalidAnswer?{attempts:error.models.length,models:error.models,issues:error.issues}:{};
         emit({label:phase,status:'fail',detail:'This step could not finish.'});

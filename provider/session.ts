@@ -23,7 +23,7 @@ export async function history(db:any,session:string){
 export function saveAnswer(db:any,session:string,id:number,answer:string){
   return db.prepare('UPDATE chat_turns SET reply=? WHERE session=? AND id=?').bind(answer,session,id).run();
 }
-export function saveTurn(db:any,session:string,message:string,memory:Memory|null,outcome:string,facts:Facts,answer:string,ticket?:string){
-  return db.prepare('INSERT INTO chat_turns(session,message,task,limit_usdc,outcome,facts,reply,ticket,created_ms) VALUES(?,?,?,?,?,?,?,?,?)')
-    .bind(session,message,memory?.task??null,memory?.limit??null,outcome,JSON.stringify(facts),answer,ticket??null,Date.now()).run();
+export function saveTurn(db:any,session:string,message:string,memory:Memory|null,outcome:string,facts:Facts,answer:string){
+  return db.prepare('INSERT INTO chat_turns(session,message,task,limit_usdc,outcome,facts,reply,created_ms) VALUES(?,?,?,?,?,?,?,?)')
+    .bind(session,message,memory?.task??null,memory?.limit??null,outcome,JSON.stringify(facts),answer,Date.now()).run();
 }

@@ -78,7 +78,8 @@ const plainReplyInstructions=[
   'A lookup needs no budget. Only need_budget can ask for a spending limit.',
   'Use digits for amounts. Never invent a name, number, address, link, receipt, or payment.',
   'Use session payment records for questions about this conversation. Label earlier demo payments.',
-  'A purchase review does not move funds. A seller address cannot fund the buyer.',
+  'This public chat reviews bills and reads receipts. It cannot connect a wallet, sign, or send payments. Never invite the user to connect, sign, or approve a payment here.',
+  'A purchase review moves no funds. A seller address cannot fund the buyer.',
   'Omit links unless requested. No headings, bullets, semicolons, or JSON.'
 ].join(' ');
 
