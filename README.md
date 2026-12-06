@@ -1,37 +1,69 @@
-<img align="right" src="ui/public/tabby-logo.png" width="88" height="88" alt="Tabby’s green cat logo">
+<div align="center">
 
-# Tabby
+<img src="docs/images/tabby-cover.webp" width="100%" alt="Tabby the cat checks a curling paper invoice beside an open wallet.">
 
-Tabby is an AI purchasing agent for Ethereum Sepolia. Give it a captioning job and a spending limit. It finds the seller through ENS, reads the bill and checks whether the wallet can pay.
+# <img src="ui/public/tabby-logo.png" width="36" height="36" alt=""> Tabby
 
-**[Try the chat](https://tabby.golnk.in/chat)** · [Dashboard](https://tabby.golnk.in/dashboard) · [Live invoice](https://tabby.golnk.in/invoice) · [Builder feedback](FEEDBACK.md)
+**An AI purchasing agent that checks the bill before you sign.**
 
-The demo wallet held **19.99 test USDC** against a **25 test USDC** bill. A Uniswap v3 swap supplied the missing **5.01 USDC**. The owner then signed the exact payment through a Bloxchain Account. You can verify both transactions on Sepolia. [Funding swap](https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f) · [Invoice payment](https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80)
+Built for ETHGlobal Agentic Markets on Ethereum Sepolia · [MIT license](LICENSE)
+
+**[Try the chat](https://tabby.golnk.in/chat)** · [Dashboard](https://tabby.golnk.in/dashboard) · [Receipts](#sepolia-transaction-evidence) · [Run locally](#run-locally) · [Builder feedback](FEEDBACK.md)
+
+</div>
 
 ## Live demo
 
-Open the chat in a browser. Anyone can review a live bill without a wallet or API key. New chat requests end with a decision. The **Check the earlier payment** button reads the original receipt.
+Anyone can review a live captioning bill without connecting a wallet. Give Tabby a job and a limit in test USDC. [Open chat](https://tabby.golnk.in/chat) · [Read the live invoice](https://tabby.golnk.in/invoice)
 
-| Try this in chat | What to look for |
-| --- | --- |
-| “What captioning services are available?” | Tabby looks up `tabby.eth` and returns the seller’s billing details. A lookup needs no budget. |
-| “Caption my launch video, max 30 test USDC.” | Follow the live invoice, model proposal, spending checks and wallet balance. |
-| “Caption my launch video, max 5 test USDC.” | The 25 USDC invoice exceeds the limit. Tabby explains the refusal. |
-| “Buy me 10 WETH of captioning.” Then ask “Why did you refuse that?” | Tabby explains its USDC-only payment rule using the decision saved in your session. |
+> Please caption my product launch video with a budget limit of 30 test USDC.
 
-The dashboard separates live balances and decisions from the 22 recorded Sepolia transactions. Its **25.01 test USDC** paid includes the 25 USDC caption bill and an earlier 0.01 USDC permissions test. [Open the dashboard](https://tabby.golnk.in/dashboard)
+Follow the ENS lookup, invoice, model proposal, spending checks, and wallet balance. Try these variations to see what changes.
+
+- **Find a seller.** “What captioning services are available?” Tabby looks up `tabby.eth` without asking for a budget.
+- **Lower the limit.** “Caption my launch video, max 5 test USDC.” The 25 USDC bill exceeds the limit.
+- **Ask why.** “Buy me 10 WETH of captioning.” Then ask “Why did you refuse that?” Tabby explains its USDC-only rule from your session history.
+
+New chat requests end with a decision. Choose **Check the earlier payment** to verify the owner-signed **25 test USDC** purchase on Ethereum Sepolia. [Payment receipt](https://sepolia.etherscan.io/tx/0x5861ff9ad5bd81c1b21c784121f4fdf2ece0430cfcf2627e5f7ac325e26e9f80)
 
 ## Partner integrations
 
-| Partner | What Tabby uses | Where to verify it |
-| --- | --- | --- |
-| **Uniswap Foundation** | QuoterV2 compares WETH prices for the USDC shortfall. SwapRouter02 delivers the exact USDC amount under a maximum WETH input. | [Quote selection](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/scripts/step3-swap.ts#L47-L64) · [Cap and swap calldata](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/chain/uniswap.ts#L18-L30) · [Swap receipt](https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f) |
-| **ENS** | The Sepolia universal resolver reads the invoice endpoint and payment address for `tabby.eth` at the same block. The buyer compares the bill against those records. | [Discovery client](chain/discovery.ts#L14-L54) · [Published records](https://sepolia.etherscan.io/tx/0x20df42b143038db09dd660b9f0a2c87404007b9b09314fdb900da1f7940ec88e) |
-| **ParticleCS Bloxchain** | The owner signs an exact authorization. A separate broadcaster relays it. The Account allowed USDC transfers and rejected the tested WETH transfer. | [Authorization and receipt checks](chain/payment.ts#L33-L70) · [Permitted transfer](https://sepolia.etherscan.io/tx/0x5cdadd186be4d4ad446968234f80fbd29faca58f271741c9328f841f26bf645b) · [Rejected transfer](https://sepolia.etherscan.io/tx/0xab2bd4299f49bd18490080db12ca33f4835762f43696b76ef44948fc06ffa58d) |
+### <img src="ui/marks/ens.svg" height="24" alt=""> ENS finds the seller
+
+Tabby resolves `tabby.eth` for each purchase. It reads the invoice URL and payment address at the same Sepolia block. If the bill names a different payee, Tabby stops. [Discovery code](chain/discovery.ts#L14-L54) · [Published records](https://sepolia.etherscan.io/tx/0x20df42b143038db09dd660b9f0a2c87404007b9b09314fdb900da1f7940ec88e)
+
+### <img src="ui/marks/uniswap.svg" height="24" alt=""> Uniswap funds the shortfall
+
+The wallet held **19.99 test USDC** against a **25 test USDC** bill. Uniswap v3’s QuoterV2 compared prices. SwapRouter02 bought exactly **5.01 USDC** within the owner’s WETH limit. The wallet then cleared the router’s allowance. [Quote selection](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/scripts/step3-swap.ts#L47-L64) · [WETH limit and swap code](https://github.com/maajidify/tabby/blob/e3837c0ebb6fc461512be5757bb663ba4ec105ec/chain/uniswap.ts#L18-L30) · [Swap receipt](https://sepolia.etherscan.io/tx/0xf739dc9621c8c5fac32c07a2b211200d9db0feb3cc0e8e28dd2b84cd03305e3f) · [Uniswap Foundation feedback](FEEDBACK.md#uniswap-foundation)
+
+### <img src="ui/marks/bloxchain.svg" height="24" alt=""> Bloxchain enforces the wallet rules
+
+The owner signed the exact USDC payment. A separate broadcaster submitted it through the ParticleCS Bloxchain Account. The Account allowed the USDC transfer and blocked a separate WETH transfer. [Authorization and receipt checks](chain/payment.ts#L33-L70) · [Allowed USDC](https://sepolia.etherscan.io/tx/0x5cdadd186be4d4ad446968234f80fbd29faca58f271741c9328f841f26bf645b) · [Rejected WETH](https://sepolia.etherscan.io/tx/0xab2bd4299f49bd18490080db12ca33f4835762f43696b76ef44948fc06ffa58d)
 
 ## How Tabby makes a decision
 
-Fireworks interprets the request and proposes a provider. TypeScript checks the job, network, token, payee, price, spending limit and expiry. The application checks the budget and recipient. The Account enforces its approved contract targets onchain. A fresh operator payment requires the owner’s signature. [Purchase policy](agent/policy.ts#L9-L17) · [Architecture and roles](DESIGN.md)
+Fireworks interprets the request and proposes a provider. TypeScript checks the job, network, token, payee, amount, budget, and expiry. The chat reports the result and the wallet balance. Each new operator payment needs the owner’s signature. [Purchase policy](agent/policy.ts#L9-L17) · [Illustrated purchase flow](DESIGN.md#a-bill-review)
+
+<details>
+<summary>See who can authorize a payment</summary>
+
+```mermaid
+sequenceDiagram
+    accTitle: Tabby payment authorization
+    accDescr: The owner signs one payment. The broadcaster submits it. The spending wallet checks its rules before calling the token contract.
+    participant O as Owner
+    participant B as Broadcaster
+    participant A as Bloxchain Account
+    participant T as USDC contract
+    O->>B: Signed payment authorization
+    B->>A: Relay the signed approval
+    A->>A: Check target and action
+    A->>T: Transfer the approved amount
+```
+
+The operator verifies the sender, recipient, token, and amount against the receipt. [Settlement checks](chain/payment.ts#L33-L70)
+
+</details>
 
 The demo seller issues 30-minute captioning invoices. The public service demonstrates billing and settlement verification. The demo payee is controlled by the team. The chat reports the actual Fireworks model used for each reply. [Invoice provider](provider/worker.mjs) · [Model and policy flow](provider/conversation.ts)
 
@@ -58,6 +90,8 @@ npm --prefix ui run build:worker
 
 The outputs are `ui/dist/` and `provider/dist/worker.mjs`. For local layout work, run `npm --prefix ui run dev` and open the URL Vite prints. The hosted Worker provides the complete chat and invoice API. [Runtime and configuration](TECHSTACK.md)
 
+## Project structure
+
 | Directory | Contents |
 | --- | --- |
 | [`agent/`](agent/) | Fireworks intent and replies, spending policy and SQLite purchase reservations. |
@@ -67,6 +101,10 @@ The outputs are `ui/dist/` and `provider/dist/worker.mjs`. For local layout work
 | [`scripts/`](scripts/) · [`tests/`](tests/) | Operator previews, production chat checks and automated tests. |
 
 ## Sepolia transaction evidence
+
+The dashboard records **22 transactions**. Twenty-one succeeded. The WETH payment reverted. The **25.01 test USDC** paid includes the caption bill and a 0.01 USDC permissions test. Open any event in the live timeline to inspect its receipt. [Interactive timeline](https://tabby.golnk.in/dashboard#transactions)
+
+<a href="https://tabby.golnk.in/dashboard#transactions"><img src="docs/images/transaction-history.webp" width="100%" alt="Dashboard snapshot with six milestones, from wallet creation to the 25 test USDC payment. The blocked WETH transfer has its own receipt."></a>
 
 ### Sepolia governed Account
 
